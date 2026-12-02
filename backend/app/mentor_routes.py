@@ -49,6 +49,11 @@ def ask(data: AskRequest, user: User = Depends(current_user), db: Session = Depe
     # Never forward previous assistant responses (which may include farm data) into an external AI call.
     history = [m.model_dump() for m in data.history if m.role == 'user']
     if data.cycle_id is None:
+        if data.species_id != 'monopterus_albus':
+            raise HTTPException(
+                status_code=422,
+                detail='AquaMentor chưa có tri thức đã duyệt cho loài này.',
+            )
         return answer_question(data.question, data.species_id, history)
     farm_id = owned_farm_for_cycle(db, data.cycle_id)
     if farm_id is None:
