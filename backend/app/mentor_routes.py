@@ -55,8 +55,11 @@ def ask(data: AskRequest, user: User = Depends(current_user), db: Session = Depe
         raise HTTPException(status_code=404, detail='Vụ nuôi không tồn tại')
     require_farm_owner(db, farm_id, user.id)
     snapshot = cycle_snapshot(db, data.cycle_id)
+    if snapshot.get('species_id') != data.species_id:
+        raise HTTPException(status_code=422, detail='Loài được chọn không khớp với vụ nuôi')
     # A question about farm observations is answered deterministically, not by an LLM.
-    if classify_intent(data.question) in ('farm_data', 'saved_decision'):
+    intent = classify_intent(data.question)
+    if intent in ('farm_data', 'saved_decision'):
         return {
             'species_id': data.species_id, 'evidence': [], 'mode': 'farm_data',
             'intent': 'farm_data', 'search_method': 'read_only_aquafarm_snapshot',
@@ -64,6 +67,11 @@ def ask(data: AskRequest, user: User = Depends(current_user), db: Session = Depe
             'warning': ('Tóm tắt từ nhật ký do người dùng nhập; số đo không được tự động xác minh. '
                         'Không kết luận an toàn, bệnh hoặc lợi nhuận thực tế từ dữ liệu thiếu.'),
         }
+    if data.species_id != 'monopterus_albus':
+        raise HTTPException(
+            status_code=422,
+            detail='AquaMentor chưa có tri thức đã duyệt cho loài này; hiện chỉ có thể tóm tắt nhật ký đã lưu.',
+        )
     # RAG and external LLM (when configured) receive ONLY the user's question/history.
     # The private farm snapshot is attached to the local response AFTER generation.
     reply = answer_question(data.question, data.species_id, history)
