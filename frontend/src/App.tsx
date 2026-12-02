@@ -99,6 +99,8 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
 
   const selectedFarm = farms.find((farm) => farm.id === farmId);
   const selectedTank = tanks.find((tank) => tank.id === tankId);
+  const selectedCycle = cycles.find((cycle) => cycle.id === cycleId);
+  const selectedSpeciesName = speciesCatalog.find((profile) => profile.id === selectedCycle?.species_id)?.common_name_vi ?? 'Lươn đồng';
   const pilot = species.find((item) => item.status === 'pilot');
   const mudfree = systems.find((system) => system.id === 'mudfree_tank');
   const selectedCycleSpecies = speciesCatalog.find((item) => item.id === newCycleSpeciesId);
@@ -247,7 +249,7 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
             <span className="nav-dot" />{item.title}{!item.active && <span className="nav-soon">Sắp có</span>}
           </button>)}
         </div>
-        <div className="sidebar-bottom"><span className="pilot-dot" />Lươn đồng · Eel-first MVP<small>Kiến trúc sẵn sàng cho nhiều loài</small></div>
+        <div className="sidebar-bottom"><span className="pilot-dot" />Ghi hồ sơ đa loài<small>Lươn có hỗ trợ chuyên sâu; loài khác lưu cơ bản</small></div>
       </aside>
       <div className="main-layout">
         <header className="topbar"><div><span className="breadcrumb">Workspace / {page === 'farm' ? 'AquaFarm' : page === 'decision' ? 'AquaDecision' : page === 'mentor' ? 'AquaMentor' : page === 'connect' ? 'AquaConnect' : page === 'profile' ? 'Hồ sơ cá nhân' : 'Overview'}</span><strong>{page === 'farm' ? 'Quản lý trang trại' : page === 'decision' ? 'Phòng mô phỏng' : page === 'mentor' ? 'Trợ lý kiến thức' : page === 'connect' ? 'Chất lượng và thương mại' : page === 'profile' ? 'Hồ sơ của tôi' : 'Tổng quan hệ thống'}</strong></div><div className="top-actions"><span className={`connection ${health?.status === 'ok' ? 'connected' : 'disconnected'}`}><span className="connection-dot" />{health?.status === 'ok' ? `API ${health.version} connected` : 'API offline'}</span><button type="button" className="button subtle" onClick={reload} disabled={initialLoading}>↻ Tải lại</button><span className="scope-pill">{account.display_name}</span><span className="scope-pill" title="Không cần đăng nhập; mỗi trình duyệt có dữ liệu demo riêng">DEMO CÔNG KHAI</span></div></header>
@@ -256,7 +258,7 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
           <div className="page-head"><div><h1>{page === 'farm' ? 'AquaFarm' : page === 'decision' ? 'AquaDecision' : page === 'mentor' ? 'AquaMentor' : page === 'connect' ? 'AquaConnect' : page === 'profile' ? 'Hồ sơ cá nhân' : 'Tổng quan trang trại'}</h1><p>Dữ liệu thử nghiệm được lưu tạm trên máy chủ; không nhập thông tin cá nhân hay dữ liệu nuôi thật.</p></div><span className="scope-pill">Phase 4 · Public demo</span></div>
           {error && <div className="message error" role="alert"><strong>Có lỗi:</strong> {error}<button type="button" onClick={() => setError('')} aria-label="Đóng thông báo">×</button></div>}
           {notice && <div className="message success" role="status">✓ {notice}<button type="button" onClick={() => setNotice('')} aria-label="Đóng thông báo">×</button></div>}
-          {page === 'profile' ? <AquaProfile account={account} /> : page === 'mentor' ? <AquaMentor cycleId={cycleId} tankName={selectedTank?.name ?? null} /> : page === 'connect' ? <><button className="button subtle" type="button" onClick={() => setPage('farm')}>← Chọn vụ nuôi trong AquaFarm</button><AquaConnect key={cycleId ?? 'none'} cycle={cycles.find(c => c.id === cycleId) ?? null} /></> : page === 'decision' ? <><button className="button subtle" type="button" onClick={() => setPage('farm')}>← Chọn vụ nuôi trong AquaFarm</button><AquaDecision key={cycleId ?? 'none'} cycle={cycles.find(c => c.id === cycleId) ?? null} /></> : <>
+          {page === 'profile' ? <AquaProfile account={account} /> : page === 'mentor' ? <AquaMentor cycleId={cycleId} tankName={selectedTank?.name ?? null} speciesId={selectedCycle?.species_id ?? 'monopterus_albus'} speciesName={selectedSpeciesName} /> : page === 'connect' ? <><button className="button subtle" type="button" onClick={() => setPage('farm')}>← Chọn vụ nuôi trong AquaFarm</button><AquaConnect key={cycleId ?? 'none'} cycle={selectedCycle ?? null} /></> : page === 'decision' ? <><button className="button subtle" type="button" onClick={() => setPage('farm')}>← Chọn vụ nuôi trong AquaFarm</button>{selectedCycle?.species_id === 'monopterus_albus' ? <AquaDecision key={cycleId ?? 'none'} cycle={selectedCycle} /> : <div className="message error" role="status"><strong>AquaDecision chưa hỗ trợ loài này.</strong> Hiện chỉ so sánh kịch bản giả định cho lươn đồng. Loài khác vẫn lưu được hồ sơ và nhật ký; chưa có dự đoán sinh học.</div>}</> : <>
           <section className="stats" aria-label="Thống kê trang trại">
             <div className="stat"><span>Trang trại đã lưu</span><strong>{numberVN.format(farms.length)}</strong><small>Chỉ của phiên demo này</small></div>
             <div className="stat"><span>Khu nuôi đã lưu</span><strong>{tankLoading ? '…' : numberVN.format(tanks.length)}</strong><small>{selectedFarm?.name ?? 'Chưa chọn trang trại'}</small></div>
