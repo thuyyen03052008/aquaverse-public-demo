@@ -37,12 +37,12 @@ The initial checkout had no backend test files. This branch adds a first registr
 | P2 | Frontend lint reports 11 warnings about render purity, effects, and hook dependencies. | These should be reviewed during UI work; lint currently exits successfully. |
 | P2 | `README_DEPLOY_VI.md` states the public demo is temporary and not suitable for real farm data. | Do not present the public demo as production-ready or deploy feature changes without a separate deployment decision. |
 
-## Phase review
+## Phase 1A/1B review
 
-**Implemented:** Read-only species registry file, schema validation, a descriptive catalog API, and registry/API tests.
-**Verified:** Six backend registry/API tests pass; the pre-change frontend production build passes. The existing `/api/species` response remains eel-only; additional profiles are available from `/api/species/catalog` with source IDs resolved at `/api/species/catalog/sources`.
-**Issues found:** The first test run could not import `app`; test configuration was updated to add the backend root to `sys.path`.
-**Changes made:** Added `backend/tests/conftest.py`; reran the full current backend test suite.
-**Tests rerun:** 6 passed.
-**Remaining limitations:** This is a catalog/API foundation only. It does not add multi-species farm workflows, scientific husbandry targets, current market data, migrations, authentication changes, or deployment.
-**Release gate:** PASS for the read-only registry increment; FAIL for the full multi-species product gates.
+**Implemented:** Read-only species registry and source APIs; generic farm units for ponds, lined ponds, tanks, cages, rice fields, or other units; a user-declared water environment; record-only production cycles for catalog species; and a versioned additive migration for existing databases. The interface now lets users choose catalog species and save basic records. AquaDecision remains eel-only, and AquaMentor rejects species-specific advice for unsupported profiles or species mismatches.
+**Verified:** 10 backend tests pass, including authenticated create-and-record flows and a legacy-schema migration test. Frontend TypeScript production build passes. Lint passes with 11 pre-existing warnings.
+**Issues found:** The initial test run could not import `app`; test configuration was updated to add the backend root to `sys.path`. No product-wide regression suite exists yet.
+**Changes made:** Added backend import setup, registry and workflow tests, database migration logic, API gating, and the record-only interface.
+**Tests rerun:** 10 passed.
+**Remaining limitations:** Generic records do not validate species/culture-system suitability, provide husbandry thresholds, issue alerts, or predict biology. Current market data, expanded scientific knowledge, comprehensive auth/economics/RAG/traceability tests, accessibility review, and deployment remain outstanding.
+**Release gate:** PASS for catalog and generic record-keeping increment; FAIL for the full multi-species product gates.
