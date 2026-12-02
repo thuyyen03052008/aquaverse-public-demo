@@ -86,10 +86,15 @@ def test_record_only_species_cannot_use_specialized_or_biological_advice(public_
         "/api/mentor/ask",
         json={"question": "Summarize my farm records", "species_id": "monopterus_albus", "cycle_id": cycle_id},
     )
+    no_context = public_demo_client.post(
+        "/api/mentor/ask",
+        json={"question": "What water conditions are best?", "species_id": "penaeus_monodon"},
+    )
 
     assert decision.status_code == 422
     assert mentor.status_code == 422
     assert mismatch.status_code == 422
+    assert no_context.status_code == 422
 
 
 def test_generic_unit_rejects_unverified_culture_system_and_bad_area(public_demo_client):
