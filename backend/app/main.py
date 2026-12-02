@@ -25,6 +25,7 @@ from .schemas import (
     CultureSystemRead, CycleCreate, CycleRead,
     FarmCreate, FarmRead, SpeciesRead, TankCreate, TankRead,
 )
+from .species_registry import SpeciesCatalogEntry, SpeciesCatalogSource, get_species_catalog, list_species_catalog
 
 
 @asynccontextmanager
@@ -61,6 +62,21 @@ def health() -> dict[str, str]:
 @app.get("/api/species", response_model=list[SpeciesRead])
 def list_species(db: Session = Depends(get_db)):
     return db.scalars(select(Species).order_by(Species.common_name_vi)).all()
+
+
+@app.get("/api/species/catalog", response_model=list[SpeciesCatalogEntry])
+def read_species_catalog(group_id: str | None = None):
+    """List descriptive species records without enabling their farm workflows."""
+    allowed_groups = {"eel", "freshwater_fish", "shrimp_prawn"}
+    if group_id is not None and group_id not in allowed_groups:
+        raise HTTPException(status_code=422, detail="Unsupported species group")
+    return list_species_catalog(group_id)
+
+
+@app.get("/api/species/catalog/sources", response_model=dict[str, SpeciesCatalogSource])
+def read_species_catalog_sources():
+    """Resolve the source IDs returned with descriptive catalog entries."""
+    return get_species_catalog().sources
 
 
 @app.get("/api/culture-systems", response_model=list[CultureSystemRead])
