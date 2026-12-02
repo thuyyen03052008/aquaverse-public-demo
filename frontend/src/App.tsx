@@ -90,6 +90,8 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
   const [newTankName, setNewTankName] = useState('');
   const [newTankArea, setNewTankArea] = useState('');
   const [newUnitName, setNewUnitName] = useState('');
+  const [newUnitSpeciesGroup, setNewUnitSpeciesGroup] = useState('eel');
+  const [newUnitSpeciesId, setNewUnitSpeciesId] = useState('');
   const [newUnitType, setNewUnitType] = useState('pond');
   const [newUnitEnvironment, setNewUnitEnvironment] = useState('unknown');
   const [newCycleDate, setNewCycleDate] = useState(new Date().toISOString().slice(0, 10));
@@ -107,6 +109,7 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
   const cycleSpeciesOptions = selectedTank?.culture_system_id === 'record_only_generic'
     ? speciesCatalog.filter((item) => item.support_level !== 'representation_only')
     : speciesCatalog.filter((item) => item.support_level === 'operational_pilot');
+  const unitSpeciesOptions = speciesCatalog.filter((item) => item.group_id === newUnitSpeciesGroup && item.support_level !== 'representation_only');
 
   useEffect(() => {
     let alive = true;
@@ -120,6 +123,7 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
       if (!alive) return;
       setHealth(h); setFarms(f); setSpecies(s); setSpeciesCatalog(catalog); setSystems(c);
       setNewCycleSpeciesId((current) => current || catalog.find((item) => item.support_level === 'operational_pilot')?.id || '');
+      setNewUnitSpeciesId((current) => current || catalog.find((item) => item.group_id === 'eel' && item.support_level === 'operational_pilot')?.id || '');
       setFarmId((current) => current !== null && f.some((x) => x.id === current) ? current : (f[0]?.id ?? null));
     }).catch((reason: unknown) => {
       if (alive) setError(reason instanceof Error ? reason.message : 'Không tải được dữ liệu.');
@@ -173,6 +177,7 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
         area_m2: newTankArea.trim() ? Number(newTankArea) : null,
       });
       setTanks((old) => [...old, created]); setTankId(created.id);
+      setNewCycleSpeciesId(newUnitSpeciesId);
       setNewTankName(''); setNewTankArea('');
       setNotice(`Đã tạo bể “${created.name}”.`);
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Không tạo được bể.'); }
@@ -222,6 +227,7 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
       ]);
       setHealth(h); setFarms(newFarms); setSpecies(newSpecies); setSpeciesCatalog(newCatalog); setSystems(newSystems);
       setNewCycleSpeciesId((current) => current || newCatalog.find((item) => item.support_level === 'operational_pilot')?.id || '');
+      setNewUnitSpeciesId((current) => current || newCatalog.find((item) => item.group_id === 'eel' && item.support_level === 'operational_pilot')?.id || '');
       setFarmId((current) => current !== null && newFarms.some((x) => x.id === current) ? current : (newFarms[0]?.id ?? null));
       if (farmId !== null && newFarms.some((x) => x.id === farmId)) {
         const newTanks = await request<Tank[]>(`/api/farms/${farmId}/units`);
@@ -286,7 +292,38 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
                   {tanks.map((tank) => <option key={tank.id} value={tank.id}>{tank.name} · {tank.unit_type} · #{tank.id}</option>)}
                 </select>
                 {selectedTank && <div className="record-detail"><span>ID #{selectedTank.id}</span><strong>{selectedTank.name}</strong><p>{systems.find((system) => system.id === selectedTank.culture_system_id)?.name_vi ?? selectedTank.culture_system_id}{selectedTank.water_environment && selectedTank.water_environment !== 'unknown' ? ` · ${selectedTank.water_environment}` : ''}{selectedTank.area_m2 !== null ? ` · ${numberVN.format(selectedTank.area_m2)} m²` : ''}</p></div>}
-                <form className="form-stack" onSubmit={createRecordUnit}><h4>+ Tạo khu để ghi hồ sơ loài</h4><label className="form-label" htmlFor="unit-name">Tên khu nuôi</label><input id="unit-name" className="field" required maxLength={120} placeholder="Ví dụ: Ao số 1" value={newUnitName} onChange={(e) => setNewUnitName(e.target.value)} /><label className="form-label" htmlFor="unit-type">Loại khu</label><select id="unit-type" className="field" value={newUnitType} onChange={(e) => setNewUnitType(e.target.value)}><option value="pond">Ao đất</option><option value="lined_pond">Ao lót bạt</option><option value="tank">Bể</option><option value="cage">Lồng bè</option><option value="rice_field">Ruộng lúa</option><option value="other">Khác</option></select><label className="form-label" htmlFor="unit-environment">Môi trường nước</label><select id="unit-environment" className="field" value={newUnitEnvironment} onChange={(e) => setNewUnitEnvironment(e.target.value)}><option value="unknown">Chưa rõ / chưa đo</option><option value="freshwater">Nước ngọt</option><option value="brackish">Nước lợ</option><option value="seasonal_transition">Nước thay đổi theo mùa</option></select><p className="helper">Chế độ ghi hồ sơ chung: chưa xác nhận hệ thống phù hợp và không đưa ra khuyến nghị kỹ thuật.</p><button className="button primary" type="submit" disabled={pending || farmId === null}>Tạo khu ghi nhận</button></form>
+                <form className="form-stack" onSubmit={createRecordUnit}>
+                  <h4>+ Bắt đầu hồ sơ loài</h4>
+                  <label className="form-label" htmlFor="unit-group">Nhóm bạn đang nuôi</label>
+                  <select id="unit-group" className="field" value={newUnitSpeciesGroup} onChange={(e) => {
+                    const group = e.target.value;
+                    setNewUnitSpeciesGroup(group);
+                    setNewUnitSpeciesId(speciesCatalog.find((item) => item.group_id === group && item.support_level !== 'representation_only')?.id ?? '');
+                  }}>
+                    <option value="eel">Lươn</option>
+                    <option value="freshwater_fish">Cá nước ngọt</option>
+                    <option value="shrimp_prawn">Tôm / tôm càng</option>
+                  </select>
+                  <label className="form-label" htmlFor="unit-species">Loài / nhóm loài</label>
+                  <select id="unit-species" className="field" value={newUnitSpeciesId} onChange={(e) => setNewUnitSpeciesId(e.target.value)}>
+                    {unitSpeciesOptions.map((item) => <option key={item.id} value={item.id}>{item.common_name_vi} · {item.common_name_en}</option>)}
+                  </select>
+                  <label className="form-label" htmlFor="unit-name">Tên khu nuôi</label>
+                  <input id="unit-name" className="field" required maxLength={120} placeholder="Ví dụ: Ao số 1" value={newUnitName} onChange={(e) => setNewUnitName(e.target.value)} />
+                  <label className="form-label" htmlFor="unit-type">Loại khu</label>
+                  <select id="unit-type" className="field" value={newUnitType} onChange={(e) => setNewUnitType(e.target.value)}>
+                    <option value="pond">Ao đất</option><option value="lined_pond">Ao lót bạt</option>
+                    <option value="tank">Bể</option><option value="cage">Lồng bè</option>
+                    <option value="rice_field">Ruộng lúa</option><option value="other">Khác</option>
+                  </select>
+                  <label className="form-label" htmlFor="unit-environment">Môi trường nước</label>
+                  <select id="unit-environment" className="field" value={newUnitEnvironment} onChange={(e) => setNewUnitEnvironment(e.target.value)}>
+                    <option value="unknown">Chưa rõ / chưa đo</option><option value="freshwater">Nước ngọt</option>
+                    <option value="brackish">Nước lợ</option><option value="seasonal_transition">Thay đổi theo mùa</option>
+                  </select>
+                  <p className="helper">Các loài ngoài lươn hiện chỉ lưu hồ sơ cơ bản. Hệ thống chưa xác nhận độ phù hợp, cảnh báo hay khuyến nghị kỹ thuật.</p>
+                  <button className="button primary" type="submit" disabled={pending || farmId === null || !newUnitSpeciesId}>Tạo khu ghi nhận</button>
+                </form>
                 <details className="form-stack"><summary className="form-label">Bể thí điểm lươn không bùn</summary><form onSubmit={createTank}><label className="form-label" htmlFor="tank-name">Tên bể</label><input id="tank-name" className="field" required maxLength={120} placeholder="Ví dụ: Bể lươn số 02" value={newTankName} onChange={(e) => setNewTankName(e.target.value)} /><label className="form-label" htmlFor="tank-area">Diện tích mặt bể (m²)</label><input id="tank-area" className="field" type="number" inputMode="decimal" min="0.01" step="any" placeholder="Ví dụ: 12" value={newTankArea} onChange={(e) => setNewTankArea(e.target.value)} /><p className="helper">Hệ thống nuôi: {mudfree?.name_vi ?? 'Bể không bùn'}</p><button className="button primary" type="submit" disabled={pending || !mudfree}>Tạo bể thí điểm</button></form></details>
               </>}
             </section>
