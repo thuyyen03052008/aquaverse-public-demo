@@ -14,9 +14,10 @@ const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 type Health = { status: string; service: string; version: string };
 type Farm = { id: number; name: string; region: string | null; created_at: string };
-type Tank = { id: number; farm_id: number; name: string; unit_type: string; culture_system_id: string; area_m2: number | null; volume_m3: number | null };
+type Tank = { id: number; farm_id: number; name: string; unit_type: string; culture_system_id: string; water_environment?: string; area_m2: number | null; volume_m3: number | null };
 type Cycle = { id: number; unit_id: number; species_id: string; start_date: string; planned_end_date: string | null; stocked_count: number; stocked_avg_weight_g: number | null };
 type Species = { id: string; scientific_name: string; common_name_vi: string; status: string };
+type SpeciesCatalogEntry = { id: string; group_id: string; common_name_vi: string; common_name_en: string; scientific_name: string | null; support_level: 'operational_pilot' | 'catalog_only' | 'representation_only'; validation_status: string };
 type CultureSystem = { id: string; name_vi: string; description: string };
 
 function humanError(detail: unknown): string {
@@ -71,6 +72,7 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
   const [health, setHealth] = useState<Health | null>(null);
   const [farms, setFarms] = useState<Farm[]>([]);
   const [species, setSpecies] = useState<Species[]>([]);
+  const [speciesCatalog, setSpeciesCatalog] = useState<SpeciesCatalogEntry[]>([]);
   const [systems, setSystems] = useState<CultureSystem[]>([]);
   const [farmId, setFarmId] = useState<number | null>(null);
   const [tanks, setTanks] = useState<Tank[]>([]);
@@ -87,14 +89,22 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
   const [newFarmRegion, setNewFarmRegion] = useState('');
   const [newTankName, setNewTankName] = useState('');
   const [newTankArea, setNewTankArea] = useState('');
+  const [newUnitName, setNewUnitName] = useState('');
+  const [newUnitType, setNewUnitType] = useState('pond');
+  const [newUnitEnvironment, setNewUnitEnvironment] = useState('unknown');
   const [newCycleDate, setNewCycleDate] = useState(new Date().toISOString().slice(0, 10));
   const [newCycleCount, setNewCycleCount] = useState('');
   const [newCycleWeight, setNewCycleWeight] = useState('');
+  const [newCycleSpeciesId, setNewCycleSpeciesId] = useState('');
 
   const selectedFarm = farms.find((farm) => farm.id === farmId);
   const selectedTank = tanks.find((tank) => tank.id === tankId);
   const pilot = species.find((item) => item.status === 'pilot');
   const mudfree = systems.find((system) => system.id === 'mudfree_tank');
+  const selectedCycleSpecies = speciesCatalog.find((item) => item.id === newCycleSpeciesId);
+  const cycleSpeciesOptions = selectedTank?.culture_system_id === 'record_only_generic'
+    ? speciesCatalog.filter((item) => item.support_level !== 'representation_only')
+    : speciesCatalog.filter((item) => item.support_level === 'operational_pilot');
 
   useEffect(() => {
     let alive = true;
@@ -102,10 +112,12 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
       request<Health>('/api/health'),
       request<Farm[]>('/api/farms'),
       request<Species[]>('/api/species'),
+      request<SpeciesCatalogEntry[]>('/api/species/catalog'),
       request<CultureSystem[]>('/api/culture-systems'),
-    ]).then(([h, f, s, c]) => {
+    ]).then(([h, f, s, catalog, c]) => {
       if (!alive) return;
-      setHealth(h); setFarms(f); setSpecies(s); setSystems(c);
+      setHealth(h); setFarms(f); setSpecies(s); setSpeciesCatalog(catalog); setSystems(c);
+      setNewCycleSpeciesId((current) => current || catalog.find((item) => item.support_level === 'operational_pilot')?.id || '');
       setFarmId((current) => current !== null && f.some((x) => x.id === current) ? current : (f[0]?.id ?? null));
     }).catch((reason: unknown) => {
       if (alive) setError(reason instanceof Error ? reason.message : 'Không tải được dữ liệu.');
@@ -117,7 +129,7 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
     let alive = true;
     if (farmId === null) { setTanks([]); setTankId(null); return; }
     setTankLoading(true);
-    request<Tank[]>(`/api/farms/${farmId}/tanks`).then((rows) => {
+    request<Tank[]>(`/api/farms/${farmId}/units`).then((rows) => {
       if (!alive) return;
       setTanks(rows);
       setTankId((current) => current !== null && rows.some((x) => x.id === current) ? current : (rows[0]?.id ?? null));
@@ -131,7 +143,7 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
     if (tankId === null) { setCycles([]); setCycleId(null); return; }
     setCycles([]); setCycleId(null);
     setCycleLoading(true);
-    request<Cycle[]>(`/api/tanks/${tankId}/cycles`).then((rows) => {
+    request<Cycle[]>(`/api/units/${tankId}/cycles`).then((rows) => {
       if (alive) { setCycles(rows); setCycleId((current) => current !== null && rows.some((x) => x.id === current) ? current : (rows[rows.length-1]?.id ?? null)); }
     }).catch((reason: unknown) => { if (alive) setError(reason instanceof Error ? reason.message : 'Không tải được vụ nuôi.'); })
       .finally(() => { if (alive) setCycleLoading(false); });
@@ -165,18 +177,35 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
     finally { setPending(false); }
   }
 
-  async function createCycle(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (tankId === null || !pilot) return;
+  async function createRecordUnit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (farmId === null) return;
     setError(''); setNotice(''); setPending(true);
     try {
-      const created = await request<Cycle>(`/api/tanks/${tankId}/cycles`, {
-        species_id: pilot.id, start_date: newCycleDate,
+      const created = await request<Tank>(`/api/farms/${farmId}/units`, {
+        name: newUnitName.trim(), unit_type: newUnitType, water_environment: newUnitEnvironment,
+        culture_system_id: 'record_only_generic',
+      });
+      setTanks((old) => [...old, created]); setTankId(created.id);
+      setNewUnitName('');
+      setNotice(`Đã tạo khu ghi nhận “${created.name}”.`);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Không tạo được khu ghi nhận.'); }
+    finally { setPending(false); }
+  }
+
+  async function createCycle(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (tankId === null || !selectedCycleSpecies) return;
+    setError(''); setNotice(''); setPending(true);
+    try {
+      const cyclePath = selectedTank?.culture_system_id === 'record_only_generic'
+        ? `/api/units/${tankId}/cycles` : `/api/tanks/${tankId}/cycles`;
+      const created = await request<Cycle>(cyclePath, {
+        species_id: selectedCycleSpecies.id, start_date: newCycleDate,
         stocked_count: Number(newCycleCount),
         stocked_avg_weight_g: newCycleWeight.trim() ? Number(newCycleWeight) : null,
       });
       setCycles((old) => [...old, created]); setCycleId(created.id);
       setNewCycleCount(''); setNewCycleWeight('');
-      setNotice(`Đã tạo vụ nuôi #${created.id}.`);
+      setNotice(`Đã tạo hồ sơ vụ nuôi #${created.id}.`);
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Không tạo được vụ nuôi.'); }
     finally { setPending(false); }
   }
@@ -184,18 +213,20 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
   async function reload() {
     setError(''); setNotice(''); setInitialLoading(true);
     try {
-      const [newFarms, newSpecies, newSystems, h] = await Promise.all([
+      const [newFarms, newSpecies, newCatalog, newSystems, h] = await Promise.all([
         request<Farm[]>('/api/farms'), request<Species[]>('/api/species'),
+        request<SpeciesCatalogEntry[]>('/api/species/catalog'),
         request<CultureSystem[]>('/api/culture-systems'), request<Health>('/api/health'),
       ]);
-      setHealth(h); setFarms(newFarms); setSpecies(newSpecies); setSystems(newSystems);
+      setHealth(h); setFarms(newFarms); setSpecies(newSpecies); setSpeciesCatalog(newCatalog); setSystems(newSystems);
+      setNewCycleSpeciesId((current) => current || newCatalog.find((item) => item.support_level === 'operational_pilot')?.id || '');
       setFarmId((current) => current !== null && newFarms.some((x) => x.id === current) ? current : (newFarms[0]?.id ?? null));
       if (farmId !== null && newFarms.some((x) => x.id === farmId)) {
-        const newTanks = await request<Tank[]>(`/api/farms/${farmId}/tanks`);
+        const newTanks = await request<Tank[]>(`/api/farms/${farmId}/units`);
         setTanks(newTanks);
         const preferred = tankId !== null && newTanks.some((x) => x.id === tankId) ? tankId : (newTanks[0]?.id ?? null);
         setTankId(preferred);
-        const refreshedCycles = preferred === null ? [] : await request<Cycle[]>(`/api/tanks/${preferred}/cycles`);
+        const refreshedCycles = preferred === null ? [] : await request<Cycle[]>(`/api/units/${preferred}/cycles`);
         setCycles(refreshedCycles);
         setCycleId((current) => current !== null && refreshedCycles.some((x) => x.id === current) ? current : (refreshedCycles[refreshedCycles.length-1]?.id ?? null));
       }
@@ -228,9 +259,9 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
           {page === 'profile' ? <AquaProfile account={account} /> : page === 'mentor' ? <AquaMentor cycleId={cycleId} tankName={selectedTank?.name ?? null} /> : page === 'connect' ? <><button className="button subtle" type="button" onClick={() => setPage('farm')}>← Chọn vụ nuôi trong AquaFarm</button><AquaConnect key={cycleId ?? 'none'} cycle={cycles.find(c => c.id === cycleId) ?? null} /></> : page === 'decision' ? <><button className="button subtle" type="button" onClick={() => setPage('farm')}>← Chọn vụ nuôi trong AquaFarm</button><AquaDecision key={cycleId ?? 'none'} cycle={cycles.find(c => c.id === cycleId) ?? null} /></> : <>
           <section className="stats" aria-label="Thống kê trang trại">
             <div className="stat"><span>Trang trại đã lưu</span><strong>{numberVN.format(farms.length)}</strong><small>Chỉ của phiên demo này</small></div>
-            <div className="stat"><span>Bể trong trang trại đang chọn</span><strong>{tankLoading ? '…' : numberVN.format(tanks.length)}</strong><small>{selectedFarm?.name ?? 'Chưa chọn trang trại'}</small></div>
-            <div className="stat"><span>Vụ nuôi trong bể đang chọn</span><strong>{cycleLoading ? '…' : numberVN.format(totalCycles)}</strong><small>{selectedTank?.name ?? 'Chưa chọn bể'}</small></div>
-            <div className="stat highlight"><span>Số con thả đã khai báo</span><strong>{cycleLoading ? '…' : numberVN.format(totalStocked)}</strong><small>Trong bể đang chọn · dữ liệu nhập</small></div>
+            <div className="stat"><span>Khu nuôi đã lưu</span><strong>{tankLoading ? '…' : numberVN.format(tanks.length)}</strong><small>{selectedFarm?.name ?? 'Chưa chọn trang trại'}</small></div>
+            <div className="stat"><span>Hồ sơ vụ nuôi trong khu đang chọn</span><strong>{cycleLoading ? '…' : numberVN.format(totalCycles)}</strong><small>{selectedTank?.name ?? 'Chưa chọn khu nuôi'}</small></div>
+            <div className="stat highlight"><span>Số lượng thả đã khai báo</span><strong>{cycleLoading ? '…' : numberVN.format(totalStocked)}</strong><small>Trong khu đang chọn · dữ liệu nhập</small></div>
           </section>
           {page === 'overview' && <div className="intro-panel"><div><span className="intro-eyebrow">MVP FIRST · MULTI-SPECIES READY</span><h2>Một nền tảng chung, bắt đầu với lươn không bùn</h2><p>Hiện tại bạn đã có thể xem và tạo trang trại, bể nuôi và vụ nuôi qua giao diện. AquaDecision hỗ trợ so sánh kịch bản; AquaMentor tra cứu nguồn nghiên cứu về lươn. AquaConnect đã có quản lý lô hàng, hồ sơ và QR nội bộ.</p></div><button className="button primary" onClick={() => setPage('farm')}>Mở AquaFarm →</button></div>}
           <div className="section-label"><h2>Dữ liệu AquaFarm</h2><span>Thao tác theo thứ tự: Trang trại → Bể nuôi → Vụ nuôi</span></div>
@@ -246,21 +277,22 @@ function App({account}: {account: {id:number;display_name:string;email:string;ex
               <form className="form-stack" onSubmit={createFarm}><h4>+ Thêm trang trại</h4><label className="form-label" htmlFor="farm-name">Tên trang trại</label><input id="farm-name" className="field" required minLength={2} maxLength={120} placeholder="Ví dụ: Trại lươn An Bình" value={newFarmName} onChange={(e) => setNewFarmName(e.target.value)} /><label className="form-label" htmlFor="farm-region">Khu vực (không bắt buộc)</label><input id="farm-region" className="field" maxLength={120} placeholder="Ví dụ: Đồng Tháp" value={newFarmRegion} onChange={(e) => setNewFarmRegion(e.target.value)} /><button className="button primary" type="submit" disabled={pending}>Tạo trang trại</button></form>
             </section>
             <section className="panel" aria-labelledby="tank-heading">
-              <div className="panel-head"><div><span className="step">02</span><h3 id="tank-heading">Bể nuôi</h3></div><span className="panel-meta">{tanks.length} bản ghi</span></div>
+              <div className="panel-head"><div><span className="step">02</span><h3 id="tank-heading">Khu nuôi</h3></div><span className="panel-meta">{tanks.length} bản ghi</span></div>
               {farmId === null ? <Empty title="Chưa chọn trang trại" subtitle="Tạo hoặc chọn trang trại ở cột bên trái." /> : <>
-                <label className="form-label" htmlFor="tank-selector">Bể đang xem</label><select id="tank-selector" className="field" value={tankId ?? ''} onChange={(e) => { setError(''); setNotice(''); setTankId(e.target.value ? Number(e.target.value) : null); }} disabled={tankLoading || tanks.length === 0}>
-                  {tanks.length === 0 && <option value="">Chưa có bể nuôi</option>}
-                  {tanks.map((tank) => <option key={tank.id} value={tank.id}>{tank.name} · #{tank.id}</option>)}
+                <label className="form-label" htmlFor="tank-selector">Khu đang xem</label><select id="tank-selector" className="field" value={tankId ?? ''} onChange={(e) => { setError(''); setNotice(''); const id = e.target.value ? Number(e.target.value) : null; setTankId(id); const next = tanks.find((unit) => unit.id === id); if (next?.culture_system_id !== 'record_only_generic') setNewCycleSpeciesId(pilot?.id ?? ''); }} disabled={tankLoading || tanks.length === 0}>
+                  {tanks.length === 0 && <option value="">Chưa có khu nuôi</option>}
+                  {tanks.map((tank) => <option key={tank.id} value={tank.id}>{tank.name} · {tank.unit_type} · #{tank.id}</option>)}
                 </select>
-                {selectedTank && <div className="record-detail"><span>ID #{selectedTank.id}</span><strong>{selectedTank.name}</strong><p>{mudfree?.name_vi ?? selectedTank.culture_system_id}{selectedTank.area_m2 !== null ? ` · ${numberVN.format(selectedTank.area_m2)} m²` : ''}</p></div>}
-                <form className="form-stack" onSubmit={createTank}><h4>+ Thêm bể nuôi</h4><label className="form-label" htmlFor="tank-name">Tên bể</label><input id="tank-name" className="field" required maxLength={120} placeholder="Ví dụ: Bể lươn số 02" value={newTankName} onChange={(e) => setNewTankName(e.target.value)} /><label className="form-label" htmlFor="tank-area">Diện tích mặt bể (m²)</label><input id="tank-area" className="field" type="number" inputMode="decimal" min="0.01" step="any" placeholder="Ví dụ: 12" value={newTankArea} onChange={(e) => setNewTankArea(e.target.value)} /><p className="helper">Hệ thống nuôi: {mudfree?.name_vi ?? 'Bể không bùn'}</p><button className="button primary" type="submit" disabled={pending || !mudfree}>Tạo bể nuôi</button></form>
+                {selectedTank && <div className="record-detail"><span>ID #{selectedTank.id}</span><strong>{selectedTank.name}</strong><p>{systems.find((system) => system.id === selectedTank.culture_system_id)?.name_vi ?? selectedTank.culture_system_id}{selectedTank.water_environment && selectedTank.water_environment !== 'unknown' ? ` · ${selectedTank.water_environment}` : ''}{selectedTank.area_m2 !== null ? ` · ${numberVN.format(selectedTank.area_m2)} m²` : ''}</p></div>}
+                <form className="form-stack" onSubmit={createRecordUnit}><h4>+ Tạo khu để ghi hồ sơ loài</h4><label className="form-label" htmlFor="unit-name">Tên khu nuôi</label><input id="unit-name" className="field" required maxLength={120} placeholder="Ví dụ: Ao số 1" value={newUnitName} onChange={(e) => setNewUnitName(e.target.value)} /><label className="form-label" htmlFor="unit-type">Loại khu</label><select id="unit-type" className="field" value={newUnitType} onChange={(e) => setNewUnitType(e.target.value)}><option value="pond">Ao đất</option><option value="lined_pond">Ao lót bạt</option><option value="tank">Bể</option><option value="cage">Lồng bè</option><option value="rice_field">Ruộng lúa</option><option value="other">Khác</option></select><label className="form-label" htmlFor="unit-environment">Môi trường nước</label><select id="unit-environment" className="field" value={newUnitEnvironment} onChange={(e) => setNewUnitEnvironment(e.target.value)}><option value="unknown">Chưa rõ / chưa đo</option><option value="freshwater">Nước ngọt</option><option value="brackish">Nước lợ</option><option value="seasonal_transition">Nước thay đổi theo mùa</option></select><p className="helper">Chế độ ghi hồ sơ chung: chưa xác nhận hệ thống phù hợp và không đưa ra khuyến nghị kỹ thuật.</p><button className="button primary" type="submit" disabled={pending || farmId === null}>Tạo khu ghi nhận</button></form>
+                <details className="form-stack"><summary className="form-label">Bể thí điểm lươn không bùn</summary><form onSubmit={createTank}><label className="form-label" htmlFor="tank-name">Tên bể</label><input id="tank-name" className="field" required maxLength={120} placeholder="Ví dụ: Bể lươn số 02" value={newTankName} onChange={(e) => setNewTankName(e.target.value)} /><label className="form-label" htmlFor="tank-area">Diện tích mặt bể (m²)</label><input id="tank-area" className="field" type="number" inputMode="decimal" min="0.01" step="any" placeholder="Ví dụ: 12" value={newTankArea} onChange={(e) => setNewTankArea(e.target.value)} /><p className="helper">Hệ thống nuôi: {mudfree?.name_vi ?? 'Bể không bùn'}</p><button className="button primary" type="submit" disabled={pending || !mudfree}>Tạo bể thí điểm</button></form></details>
               </>}
             </section>
             <section className="panel" aria-labelledby="cycle-heading">
-              <div className="panel-head"><div><span className="step">03</span><h3 id="cycle-heading">Vụ nuôi</h3></div><span className="panel-meta">{cycles.length} bản ghi</span></div>
-              {tankId === null ? <Empty title="Chưa có bể đang chọn" subtitle="Tạo hoặc chọn bể nuôi để xem các vụ nuôi." /> : <>
-                <label className="form-label" htmlFor="journal-cycle">Vụ nuôi đang ghi nhật ký</label><select id="journal-cycle" className="field" value={cycleId ?? ''} disabled={cycleLoading || cycles.length === 0} onChange={(event) => setCycleId(event.target.value ? Number(event.target.value) : null)}>{cycles.length === 0 && <option value="">Chưa có vụ nuôi</option>}{cycles.map((cycle) => <option key={cycle.id} value={cycle.id}>Vụ #{cycle.id} · {cycle.start_date}</option>)}</select><div className="cycle-list">{cycleLoading ? <p className="helper">Đang tải vụ nuôi…</p> : cycles.length === 0 ? <Empty title="Chưa có vụ nuôi" subtitle="Tạo vụ nuôi đầu tiên ngay bên dưới." /> : cycles.map((cycle) => <article className="cycle-row" key={cycle.id}><div><strong>Vụ nuôi #{cycle.id}</strong><span>{species.find((s) => s.id === cycle.species_id)?.common_name_vi ?? cycle.species_id} · {cycle.start_date}</span></div><div className="count"><strong>{numberVN.format(cycle.stocked_count)}</strong><small>con thả</small></div></article>)}</div>
-                <form className="form-stack" onSubmit={createCycle}><h4>+ Thêm vụ nuôi</h4><label className="form-label" htmlFor="cycle-species">Loài nuôi (MVP)</label><input id="cycle-species" className="field readonly" readOnly value={pilot ? `${pilot.common_name_vi} · ${pilot.scientific_name}` : 'Chưa có loài thí điểm'} /><label className="form-label" htmlFor="cycle-date">Ngày bắt đầu</label><input id="cycle-date" className="field" type="date" required value={newCycleDate} onChange={(e) => setNewCycleDate(e.target.value)} /><div className="form-inline"><div><label className="form-label" htmlFor="cycle-count">Số lượng thả (con)</label><input id="cycle-count" className="field" type="number" min="1" step="1" required placeholder="500" value={newCycleCount} onChange={(e) => setNewCycleCount(e.target.value)} /></div><div><label className="form-label" htmlFor="cycle-weight">Khối lượng đầu (g/con)</label><input id="cycle-weight" className="field" type="number" min="0" step="any" placeholder="15" value={newCycleWeight} onChange={(e) => setNewCycleWeight(e.target.value)} /></div></div><button className="button primary" type="submit" disabled={pending || !pilot}>Tạo vụ nuôi</button><p className="helper">Giá trị nhập để kiểm thử không phải khuyến nghị mật độ hoặc kỹ thuật nuôi.</p></form>
+              <div className="panel-head"><div><span className="step">03</span><h3 id="cycle-heading">Hồ sơ vụ nuôi</h3></div><span className="panel-meta">{cycles.length} bản ghi</span></div>
+              {tankId === null ? <Empty title="Chưa có khu nuôi đang chọn" subtitle="Tạo hoặc chọn khu nuôi để ghi hồ sơ vụ nuôi." /> : <>
+                <label className="form-label" htmlFor="journal-cycle">Hồ sơ đang ghi nhật ký</label><select id="journal-cycle" className="field" value={cycleId ?? ''} disabled={cycleLoading || cycles.length === 0} onChange={(event) => setCycleId(event.target.value ? Number(event.target.value) : null)}>{cycles.length === 0 && <option value="">Chưa có hồ sơ</option>}{cycles.map((cycle) => <option key={cycle.id} value={cycle.id}>#{cycle.id} · {cycle.start_date}</option>)}</select><div className="cycle-list">{cycleLoading ? <p className="helper">Đang tải hồ sơ…</p> : cycles.length === 0 ? <Empty title="Chưa có hồ sơ vụ nuôi" subtitle="Tạo hồ sơ đầu tiên ngay bên dưới." /> : cycles.map((cycle) => <article className="cycle-row" key={cycle.id}><div><strong>Hồ sơ #{cycle.id}</strong><span>{speciesCatalog.find((s) => s.id === cycle.species_id)?.common_name_vi ?? cycle.species_id} · {cycle.start_date}</span></div><div className="count"><strong>{numberVN.format(cycle.stocked_count)}</strong><small>con ghi nhận</small></div></article>)}</div>
+                <form className="form-stack" onSubmit={createCycle}><h4>+ Thêm hồ sơ vụ nuôi</h4><label className="form-label" htmlFor="cycle-species">Loài / nhóm loài</label>{selectedTank?.culture_system_id === 'record_only_generic' ? <><select id="cycle-species" className="field" value={newCycleSpeciesId} onChange={(e) => setNewCycleSpeciesId(e.target.value)}>{cycleSpeciesOptions.map((item) => <option key={item.id} value={item.id}>{item.common_name_vi} · {item.common_name_en}</option>)}</select><p className="helper">Loài ở danh mục chỉ được lưu hồ sơ cơ bản; chưa có khuyến nghị kỹ thuật, cảnh báo hay dự đoán sinh học.</p></> : <input id="cycle-species" className="field readonly" readOnly value={pilot ? `${pilot.common_name_vi} · ${pilot.scientific_name}` : 'Chưa có loài thí điểm'} />}<label className="form-label" htmlFor="cycle-date">Ngày bắt đầu</label><input id="cycle-date" className="field" type="date" required value={newCycleDate} onChange={(e) => setNewCycleDate(e.target.value)} /><div className="form-inline"><div><label className="form-label" htmlFor="cycle-count">Số lượng thả (con)</label><input id="cycle-count" className="field" type="number" min="1" step="1" required placeholder="500" value={newCycleCount} onChange={(e) => setNewCycleCount(e.target.value)} /></div><div><label className="form-label" htmlFor="cycle-weight">Khối lượng đầu (g/con)</label><input id="cycle-weight" className="field" type="number" min="0" step="any" placeholder="15" value={newCycleWeight} onChange={(e) => setNewCycleWeight(e.target.value)} /></div></div><button className="button primary" type="submit" disabled={pending || !selectedCycleSpecies}>Tạo hồ sơ</button><p className="helper">Giá trị nhập là dữ liệu người dùng khai báo, không phải khuyến nghị mật độ hoặc kỹ thuật nuôi.</p></form>
               </>}
             </section>
           </div>
