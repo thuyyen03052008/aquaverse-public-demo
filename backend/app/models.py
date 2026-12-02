@@ -39,6 +39,7 @@ class FarmingUnit(Base):
     culture_system_id: Mapped[str] = mapped_column(ForeignKey("culture_systems.id"), nullable=False)
     area_m2: Mapped[float | None] = mapped_column(Float, nullable=True)
     volume_m3: Mapped[float | None] = mapped_column(Float, nullable=True)
+    water_environment: Mapped[str] = mapped_column(String(32), nullable=False, default="unknown")
     farm: Mapped[Farm] = relationship(back_populates="units")
     cycles: Mapped[list["ProductionCycle"]] = relationship(back_populates="unit")
 
