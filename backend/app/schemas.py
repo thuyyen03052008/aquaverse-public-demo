@@ -54,6 +54,28 @@ class TankRead(ReadSchema):
     volume_m3: float | None
 
 
+class RecordUnitCreate(BaseModel):
+    """Generic recording unit; it carries no species-specific husbandry claim."""
+    model_config = ConfigDict(str_strip_whitespace=True)
+    name: str = Field(min_length=1, max_length=120)
+    unit_type: Literal["tank", "pond", "lined_pond", "cage", "rice_field", "other"]
+    culture_system_id: Literal["record_only_generic"] = "record_only_generic"
+    water_environment: Literal["freshwater", "brackish", "seasonal_transition", "unknown"] = "unknown"
+    area_m2: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    volume_m3: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+
+
+class RecordUnitRead(ReadSchema):
+    id: int
+    farm_id: int
+    name: str
+    unit_type: str
+    culture_system_id: str
+    water_environment: str
+    area_m2: float | None
+    volume_m3: float | None
+
+
 class CycleCreate(BaseModel):
     species_id: str = "monopterus_albus"
     start_date: date
