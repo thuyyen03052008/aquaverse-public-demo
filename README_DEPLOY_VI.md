@@ -1,5 +1,16 @@
 # AQUAVERSE — bản public NoLogin (demo riêng từng trình duyệt)
 
+## Chạy local trước
+
+Trên macOS/Linux, clone nhánh `codex/multispecies-species-registry`, mở Terminal tại thư mục repo và chạy:
+
+```bash
+chmod +x run_local_demo.sh
+./run_local_demo.sh
+```
+
+Lệnh này cài dependencies, tạo cơ sở dữ liệu demo riêng trên Desktop, nạp dữ liệu giả lập rồi chạy frontend và backend. Mở `http://localhost:5173`; nhấn `Ctrl+C` trong Terminal để dừng. Dữ liệu ở `~/Desktop/AQUAVERSE_DEMO/aquaverse_demo.sqlite3`. Không nhập dữ liệu nuôi thật vào bản demo.
+
 ## Những gì đã thay đổi
 - Giữ layout React/Vite của bản NoLogin 14/11, chỉ cập nhật chữ “local” thành “demo công khai”.
 - Frontend và API chạy chung host HTTPS trên một Docker web service.

@@ -5,7 +5,7 @@ from functools import lru_cache
 import os
 from pathlib import Path
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -43,6 +43,24 @@ def get_db() -> Generator[Session, None, None]:
         yield session
 
 
+def apply_schema_migrations(engine: Engine) -> None:
+    """Apply small additive migrations after create_all, including legacy SQLite DBs."""
+    with engine.begin() as connection:
+        connection.execute(text(
+            "CREATE TABLE IF NOT EXISTS schema_migrations "
+            "(version INTEGER PRIMARY KEY, applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+        ))
+        applied = set(connection.execute(text("SELECT version FROM schema_migrations")).scalars())
+        if 1 not in applied:
+            columns = {column["name"] for column in inspect(connection).get_columns("farming_units")}
+            if "water_environment" not in columns:
+                connection.execute(text(
+                    "ALTER TABLE farming_units ADD COLUMN water_environment "
+                    "VARCHAR(32) NOT NULL DEFAULT 'unknown'"
+                ))
+            connection.execute(text("INSERT INTO schema_migrations(version) VALUES (1)"))
+
+
 def init_database() -> None:
     # Import model declarations before create_all so SQLAlchemy sees the tables.
     from . import models  # Import Phase 1C models.
@@ -51,9 +69,12 @@ def init_database() -> None:
     from . import connect_models  # Additive AquaConnect tables.
     from . import auth_models  # Additive auth and ownership tables; legacy rows remain unchanged.
     from .models import CultureSystem, Species
+    from .species_registry import get_species_catalog
 
-    Base.metadata.create_all(bind=get_engine())
-    session_factory = sessionmaker(bind=get_engine(), expire_on_commit=False)
+    engine = get_engine()
+    Base.metadata.create_all(bind=engine)
+    apply_schema_migrations(engine)
+    session_factory = sessionmaker(bind=engine, expire_on_commit=False)
     with session_factory() as session:
         if session.get(Species, "monopterus_albus") is None:
             session.add(Species(
@@ -67,5 +88,20 @@ def init_database() -> None:
                 id="mudfree_tank",
                 name_vi="Bể nuôi không bùn",
                 description="Cấu hình thí điểm: lươn đồng nuôi không bùn trong bể.",
+            ))
+        if session.get(CultureSystem, "record_only_generic") is None:
+            session.add(CultureSystem(
+                id="record_only_generic",
+                name_vi="Hệ thống ghi nhận chung",
+                description="Chỉ lưu hồ sơ cơ bản; chưa hàm ý tính phù hợp hoặc khuyến nghị kỹ thuật.",
+            ))
+        for profile in get_species_catalog().records:
+            if profile.support_level != "catalog_only" or session.get(Species, profile.id) is not None:
+                continue
+            session.add(Species(
+                id=profile.id,
+                scientific_name=profile.scientific_name or "",
+                common_name_vi=profile.common_name_vi,
+                status="record_only",
             ))
         session.commit()

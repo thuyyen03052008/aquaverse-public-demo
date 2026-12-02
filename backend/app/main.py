@@ -23,8 +23,9 @@ from .connect_routes import router as connect_router
 from .models import CultureSystem, Farm, FarmingUnit, ProductionCycle, Species
 from .schemas import (
     CultureSystemRead, CycleCreate, CycleRead,
-    FarmCreate, FarmRead, SpeciesRead, TankCreate, TankRead,
+    FarmCreate, FarmRead, RecordUnitCreate, RecordUnitRead, SpeciesRead, TankCreate, TankRead,
 )
+from .species_registry import SpeciesCatalogEntry, SpeciesCatalogSource, get_species_catalog, list_species_catalog
 
 
 @asynccontextmanager
@@ -60,7 +61,22 @@ def health() -> dict[str, str]:
 
 @app.get("/api/species", response_model=list[SpeciesRead])
 def list_species(db: Session = Depends(get_db)):
-    return db.scalars(select(Species).order_by(Species.common_name_vi)).all()
+    return db.scalars(select(Species).where(Species.status == "pilot").order_by(Species.common_name_vi)).all()
+
+
+@app.get("/api/species/catalog", response_model=list[SpeciesCatalogEntry])
+def read_species_catalog(group_id: str | None = None):
+    """List descriptive species records without enabling their farm workflows."""
+    allowed_groups = {"eel", "freshwater_fish", "shrimp_prawn"}
+    if group_id is not None and group_id not in allowed_groups:
+        raise HTTPException(status_code=422, detail="Unsupported species group")
+    return list_species_catalog(group_id)
+
+
+@app.get("/api/species/catalog/sources", response_model=dict[str, SpeciesCatalogSource])
+def read_species_catalog_sources():
+    """Resolve the source IDs returned with descriptive catalog entries."""
+    return get_species_catalog().sources
 
 
 @app.get("/api/culture-systems", response_model=list[CultureSystemRead])
@@ -109,6 +125,26 @@ def create_tank(farm_id: int, data: TankCreate, user: User = Depends(current_use
     return tank
 
 
+@app.get("/api/farms/{farm_id}/units", response_model=list[RecordUnitRead])
+def list_record_units(farm_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    require_farm_owner(db, farm_id, user.id)
+    if db.get(Farm, farm_id) is None:
+        raise HTTPException(status_code=404, detail="Farm not found")
+    return db.scalars(select(FarmingUnit).where(FarmingUnit.farm_id == farm_id).order_by(FarmingUnit.id)).all()
+
+
+@app.post("/api/farms/{farm_id}/units", response_model=RecordUnitRead, status_code=status.HTTP_201_CREATED)
+def create_record_unit(farm_id: int, data: RecordUnitCreate, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    require_farm_owner(db, farm_id, user.id)
+    if db.get(Farm, farm_id) is None:
+        raise HTTPException(status_code=404, detail="Farm not found")
+    unit = FarmingUnit(farm_id=farm_id, **data.model_dump())
+    db.add(unit)
+    db.commit()
+    db.refresh(unit)
+    return unit
+
+
 @app.get("/api/tanks/{tank_id}/cycles", response_model=list[CycleRead])
 def list_cycles(tank_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     farm_id = owned_farm_for_tank(db, tank_id)
@@ -132,6 +168,34 @@ def create_cycle(tank_id: int, data: CycleCreate, user: User = Depends(current_u
     if species is None or species.status != "pilot":
         raise HTTPException(status_code=422, detail="Species is not supported in the current MVP")
     cycle = ProductionCycle(unit_id=tank_id, **data.model_dump())
+    db.add(cycle)
+    db.commit()
+    db.refresh(cycle)
+    return cycle
+
+
+@app.get("/api/units/{unit_id}/cycles", response_model=list[CycleRead])
+def list_record_cycles(unit_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    farm_id = owned_farm_for_tank(db, unit_id)
+    if farm_id is None:
+        raise HTTPException(status_code=404, detail="Farm unit not found")
+    require_farm_owner(db, farm_id, user.id)
+    return db.scalars(select(ProductionCycle).where(ProductionCycle.unit_id == unit_id).order_by(ProductionCycle.id)).all()
+
+
+@app.post("/api/units/{unit_id}/cycles", response_model=CycleRead, status_code=status.HTTP_201_CREATED)
+def create_record_cycle(unit_id: int, data: CycleCreate, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    farm_id = owned_farm_for_tank(db, unit_id)
+    if farm_id is None:
+        raise HTTPException(status_code=404, detail="Farm unit not found")
+    require_farm_owner(db, farm_id, user.id)
+    unit = db.get(FarmingUnit, unit_id)
+    species = db.get(Species, data.species_id)
+    if species is None or species.status not in {"pilot", "record_only"}:
+        raise HTTPException(status_code=422, detail="Species is not enabled for farm records")
+    if species.status == "record_only" and unit.culture_system_id != "record_only_generic":
+        raise HTTPException(status_code=422, detail="This species is available only for generic records; no culture system has been validated")
+    cycle = ProductionCycle(unit_id=unit_id, **data.model_dump())
     db.add(cycle)
     db.commit()
     db.refresh(cycle)

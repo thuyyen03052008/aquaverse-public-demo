@@ -24,7 +24,7 @@ function parseError(data: unknown, status: number): string {
   return `Backend trả về lỗi ${status}.`;
 }
 
-export default function AquaMentor({cycleId, tankName}: {cycleId:number|null; tankName:string|null}) {
+export default function AquaMentor({cycleId, tankName, speciesId, speciesName}: {cycleId:number|null; tankName:string|null; speciesId:string; speciesName:string}) {
   const [question, setQuestion] = useState('');
   const [includeFarmContext, setIncludeFarmContext] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -59,7 +59,7 @@ export default function AquaMentor({cycleId, tankName}: {cycleId:number|null; ta
     try {
       const response = await apiFetch(`${API_BASE}/api/mentor/ask`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: trimmed, species_id: 'monopterus_albus', history: recent, cycle_id: includeFarmContext && cycleId !== null ? cycleId : undefined }),
+        body: JSON.stringify({ question: trimmed, species_id: speciesId, history: recent, cycle_id: includeFarmContext && cycleId !== null ? cycleId : undefined }),
       });
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok) throw new Error(parseError(payload, response.status));
@@ -76,7 +76,7 @@ export default function AquaMentor({cycleId, tankName}: {cycleId:number|null; ta
       <div>
         <span className="mentor-kicker">AQUAMENTOR · PHASE 5M3</span>
         <h2>Trợ lý kiến thức thủy sản</h2>
-        <p>Hỏi tình huống thực tế về lươn, tra cứu nguồn đã duyệt và hỏi tiếp. Có thể bật tìm kiếm ngữ nghĩa sau khi cấu hình dịch vụ embeddings.</p>
+        <p>{speciesId === 'monopterus_albus' ? 'Hỏi về lươn và tra cứu nguồn đã duyệt.' : 'Với loài này, AquaMentor hiện chỉ tóm tắt nhật ký đã lưu; chưa có tư vấn kỹ thuật đã duyệt.'} Có thể bật tìm kiếm ngữ nghĩa sau khi cấu hình dịch vụ embeddings.</p>
       </div>
       <div className="mentor-mode"><span className="mentor-status-dot" />
         {status?.mode === 'rag_llm' ? 'RAG + AI đã cấu hình' : 'Evidence Finder · chưa có AI tổng hợp'}
@@ -85,7 +85,7 @@ export default function AquaMentor({cycleId, tankName}: {cycleId:number|null; ta
     </div>
     <div className="mentor-layout">
       <section className="panel mentor-query" aria-labelledby="mentor-ask-title">
-        <div className="panel-head"><h3 id="mentor-ask-title">Trò chuyện</h3><span className="panel-meta">Lươn đồng · phiên demo</span></div>
+        <div className="panel-head"><h3 id="mentor-ask-title">Trò chuyện</h3><span className="panel-meta">{speciesName} · phiên demo</span></div>
         <div className="mentor-thread" role="log" aria-live="polite" aria-label="Lịch sử hội thoại">
           {messages.length === 0 && <div className="mentor-placeholder">Hãy đặt câu hỏi. Bắt đầu bằng một chủ đề, sau đó bạn có thể hỏi “còn về giá bán thì sao?”.</div>}
           {messages.map((message, index) => <div className={`mentor-bubble ${message.role}`} key={index}>
@@ -134,9 +134,9 @@ export default function AquaMentor({cycleId, tankName}: {cycleId:number|null; ta
           </div>
         </form>
         {error && <div className="message error" role="alert">{error}</div>}
-        <div className="mentor-questions"><strong>Gợi ý</strong>
+        {speciesId === 'monopterus_albus' && <div className="mentor-questions"><strong>Gợi ý</strong>
           {suggested.map(item => <button key={item} className="mentor-suggestion" type="button" onClick={() => setQuestion(item)}>{item}</button>)}
-        </div>
+        </div>}
       </section>
       <section className="panel mentor-library" aria-labelledby="mentor-library-title">
         <div className="panel-head"><h3 id="mentor-library-title">Thư viện đã duyệt</h3><span className="panel-meta">Dẫn nguồn & phạm vi áp dụng</span></div>
