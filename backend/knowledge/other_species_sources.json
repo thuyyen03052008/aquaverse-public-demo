@@ -1,0 +1,52 @@
+[
+  {
+    "id": "FAO-SHRIMP-2009",
+    "species_id": "litopenaeus_vannamei",
+    "title": "FAO Cultured Aquatic Species Information Programme — Penaeus vannamei",
+    "authors": "FAO Fisheries and Aquaculture",
+    "year": 2009,
+    "url": "https://www.fao.org/fishery/docs/DOCUMENT/aquaculture/CulturedSpecies/file/en/en_whitelegshrimp.htm",
+    "category": "general_husbandry",
+    "source_type": "curated_summary",
+    "review_status": "public_source_checked_scope_limited_not_expert_husbandry_validation",
+    "context": "Historical FAO overview of Pacific white shrimp production; NOT local recommendations, disease diagnosis, treatment or water threshold guidance. Scientific name also recorded as Litopenaeus vannamei in the application.",
+    "passages": [
+      {
+        "id": "SHRIMP-CULTURE",
+        "topic": "tôm thẻ chân trắng Penaeus vannamei Litopenaeus ao nuôi thương phẩm hệ thống nuôi",
+        "text": "FAO mô tả tôm thẻ chân trắng (Penaeus vannamei, còn dùng tên Litopenaeus vannamei) trong nhiều hệ thống nuôi thương phẩm. Việc chọn hệ thống phải xét điều kiện vùng nuôi và thực hành quản lý phù hợp; bản tổng quan không chứng minh một mật độ hoặc lịch cho ăn áp dụng cho mọi ao."
+      },
+      {
+        "id": "SHRIMP-TRACE",
+        "topic": "tôm thẻ quản lý an toàn sinh học thực hành tốt truy xuất nguồn gốc",
+        "text": "Bản tổng quan của FAO nhấn mạnh các thực hành nuôi tốt, an toàn sinh học và khả năng truy xuất nguồn gốc trong phát triển ngành tôm. Đây là nền tảng khái niệm, không phải chứng nhận tự động hoặc quy trình xử lý bệnh cho một ao cụ thể."
+      }
+    ]
+  },
+  {
+    "id": "FAO-CATFISH-2008",
+    "species_id": "pangasianodon_hypophthalmus",
+    "title": "FAO — Capture-based aquaculture of Pangasiid catfishes and snakeheads in the Mekong River Basin",
+    "authors": "FAO Fisheries Technical Paper contributors",
+    "year": 2008,
+    "url": "https://www.fao.org/fishery/docs/DOCUMENT/aquaculture/aq2008_09/root/i0254e.pdf",
+    "category": "general_husbandry",
+    "source_type": "curated_summary",
+    "review_status": "public_source_checked_scope_limited_not_expert_husbandry_validation",
+    "context": "Historical regional overview for Mekong Pangasiids; production practices from its time, not current stocking advice or market data. Section 'Culture systems for tra and basa catfish in Viet Nam', printed page 80.",
+    "passages": [
+      {
+        "id": "PANG-CULTURE",
+        "page": 80,
+        "topic": "cá tra Pangasianodon hypophthalmus hệ thống nuôi ao lồng bè đồng bằng sông Cửu Long",
+        "text": "Tài liệu FAO mô tả cá tra Pangasianodon hypophthalmus tại đồng bằng sông Cửu Long được nuôi trong ao, lồng và một số hình thức nuôi ghép quy mô nhỏ. Đây là mô tả thực hành ở thời kỳ tài liệu được biên soạn; không nên suy diễn thành thiết kế hoặc mật độ tối ưu hiện nay."
+      },
+      {
+        "id": "PANG-DISTINGUISH",
+        "page": 80,
+        "topic": "cá tra cá basa khác nhau Pangasianodon Pangasius giống cá",
+        "text": "FAO phân biệt cá tra Pangasianodon hypophthalmus với cá basa Pangasius bocourti trong mô tả sản xuất vùng Mekong; hai loài không nên bị gộp thành một hồ sơ sinh học để đưa ra khuyến nghị hoặc giả định tăng trưởng."
+      }
+    ]
+  }
+]

@@ -1,0 +1,1737 @@
+# AQUAVERSE — ULTIMATE BILINGUAL INTERACTIVE WEBSITE DESIGN
+
+## Google AI Studio Build Mode — Production-Oriented React Frontend
+
+### PROJECT IDENTITY
+
+**Product:** AQUAVERSE  
+**Tagline:** Smart Aquaculture Companion  
+**Product category:** Interactive aquaculture management and simulation platform  
+**Languages:** Vietnamese (vi-VN) and English (en-US)  
+**Default language:** Vietnamese  
+**Target devices:** Desktop, laptop, tablet, smartphone  
+**Primary target users:** Vietnamese aquaculture farmers, farm operators, aquaculture students, and agricultural technology users.
+
+**Design vision:**
+
+Create a living, interactive, beautifully designed 2D aquaculture world that combines the visual appeal of a modern management game with the practicality of professional aquaculture software.
+
+AQUAVERSE should not feel like a conventional administrative dashboard.
+
+It should feel like entering a small, interactive aquaculture world where users can explore their farms, interact with ponds and tanks, simulate farming decisions, receive intelligent assistance, and follow the history of their aquatic stock.
+
+The interface should be emotionally engaging, visually memorable, intuitive, and genuinely functional.
+
+**The fundamental design principle is:**
+
+> Make aquaculture management feel as intuitive and engaging as interacting with a beautifully designed 2D management game, while maintaining the accuracy, reliability, and usability of a real farming platform.
+
+---
+
+# 1. CRITICAL ARCHITECTURE CONSTRAINTS
+
+## 1.1. EXISTING BACKEND — DO NOT REPLACE
+
+AQUAVERSE already has a working backend and an existing database.
+
+The existing technology stack is:
+
+- Python.
+- FastAPI.
+- SQLAlchemy.
+- SQLite.
+- REST APIs.
+- Existing authentication and authorization.
+- Existing aquaculture simulation engine.
+- Existing RAG-powered AquaMentor.
+- Existing farm records and journals.
+- Existing stock passport and PDF functionality.
+
+**Your responsibility is to design and implement the NEW FRONTEND ONLY.**
+
+Use:
+
+- React.
+- TypeScript.
+- Vite.
+- Modular components.
+- Responsive CSS.
+- SVG, CSS animations, or Canvas for 2D interactions.
+- A centralized API integration layer.
+
+Do not create:
+
+- A replacement Node.js backend.
+- A replacement FastAPI backend.
+- Firebase Authentication.
+- Firestore or Firebase databases.
+- Supabase.
+- A separate persistent storage system.
+- A new simulation engine.
+- A separate LLM integration.
+- A separate farm management database.
+- A disconnected mock-only production application.
+
+If Google AI Studio generates server-side infrastructure automatically, ensure it is not used to replace the existing backend.
+
+Any preview server must remain removable and must not contain real business logic, authentication, or data persistence.
+
+## 1.2. DESIGN FOR EASY BACKEND INTEGRATION
+
+All frontend data must flow through a centralized API layer.
+
+Organize the code so it can later be integrated into the existing AQUAVERSE React + Vite application.
+
+Use:
+
+`VITE_API_URL`
+
+as the optional backend base URL.
+
+Default to same-origin relative API requests.
+
+For example:
+
+```typescript
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? "";
+```
+
+Do not hardcode public server addresses.
+
+Do not assume Google AI Studio's cloud preview can access a FastAPI backend running at `127.0.0.1` on the user's Mac.
+
+Design both:
+
+**Preview Mode:** Clearly labeled demonstration data for design testing inside Google AI Studio.
+
+**Connected Mode:** Real data fetched from the existing AQUAVERSE FastAPI backend.
+
+Keep these modes completely separate.
+
+Never silently display mock data as if it came from the real backend.
+
+---
+
+# 2. BILINGUAL SYSTEM — VIETNAMESE AND ENGLISH
+
+The ENTIRE website must support two languages.
+
+This is mandatory from the beginning.
+
+## Supported languages
+
+- Vietnamese: `vi-VN`
+- English: `en-US`
+
+Vietnamese is the default.
+
+Add a clearly visible language toggle in the main navigation:
+
+**VI | EN**
+
+Do not use an inaccessible flag-only selector.
+
+## 2.1. Translation requirements
+
+Translate every user-facing interface element, including:
+
+- Navigation.
+- Buttons.
+- Tooltips.
+- Forms.
+- Modal dialogs.
+- Menus.
+- Empty states.
+- Loading messages.
+- Error messages.
+- Toast notifications.
+- Onboarding.
+- Game controls.
+- Simulation event descriptions.
+- Charts.
+- Dashboard headings.
+- Farm management terms.
+- AI chat interface.
+- Stock passport headings.
+- Accessibility labels.
+- Confirmation messages.
+
+Do not leave untranslated Vietnamese text inside the English interface.
+
+## 2.2. Translation architecture
+
+Create dedicated translation resources.
+
+Suggested structure:
+
+```text
+src/
+  i18n/
+    vi.ts
+    en.ts
+    index.ts
+  components/
+    LanguageSwitcher.tsx
+```
+
+Use semantic translation keys.
+
+Examples:
+
+```typescript
+{
+  "navigation.home": "Trang chủ",
+  "navigation.farm": "Trang trại",
+  "navigation.simulation": "Nuôi thử",
+  "navigation.mentor": "Trợ lý AI",
+  "navigation.passport": "Hồ sơ",
+  "farm.create": "Tạo trang trại",
+  "farm.feeding": "Ghi thức ăn",
+  "simulation.start": "Bắt đầu mô phỏng",
+  "simulation.pause": "Tạm dừng",
+  "passport.export": "Xuất PDF"
+}
+```
+
+Corresponding English translations:
+
+```typescript
+{
+  "navigation.home": "Home",
+  "navigation.farm": "My Farm",
+  "navigation.simulation": "Simulation",
+  "navigation.mentor": "AI Mentor",
+  "navigation.passport": "Stock Passport",
+  "farm.create": "Create Farm",
+  "farm.feeding": "Record Feeding",
+  "simulation.start": "Start Simulation",
+  "simulation.pause": "Pause",
+  "passport.export": "Export PDF"
+}
+```
+
+These are examples, not the complete dictionary.
+
+## 2.3. Language behavior
+
+Changing languages must:
+
+- Update visible text immediately.
+- Preserve the current page.
+- Preserve the selected farm.
+- Preserve the selected tank or pond.
+- Preserve the active production cycle.
+- Preserve form inputs.
+- Preserve unsaved edits.
+- Preserve current simulation progress.
+- Preserve chat history.
+- Avoid unnecessary API requests.
+
+Remember the user's selected language in local storage.
+
+Use locale-appropriate number and date formatting.
+
+Keep financial values in VND unless a real currency-conversion mechanism exists.
+
+Do not change financial values merely because the interface language changes.
+
+Preserve scientific names and source titles when appropriate.
+
+Do not fabricate English common names when the backend provides only Vietnamese names.
+
+---
+
+# 3. GLOBAL VISUAL DESIGN SYSTEM
+
+## Design personality
+
+Create a distinctive AQUAVERSE visual identity combining:
+
+- Modern marine technology.
+- Tropical Vietnamese aquaculture.
+- Cozy management-game aesthetics.
+- Elegant environmental illustration.
+- Clean software usability.
+- Calm but lively motion.
+- Professional information design.
+
+The website should feel sophisticated, approachable, and immersive.
+
+Avoid childish cartoon styling.
+
+Avoid generic SaaS dashboard templates.
+
+Avoid excessive glassmorphism, neon colors, stock photos, giant decorative cards, and unnecessary charts.
+
+## 3.1. Color system
+
+Suggested palette:
+
+**Deep Ocean:** `#072F3A`  
+**Ocean Navy:** `#0B2635`  
+**Aqua Teal:** `#0F9F98`  
+**Fresh Mint:** `#8CEFD0`  
+**Seafoam:** `#DFF8EF`  
+**Warm Sand:** `#F1E5CB`  
+**Surface White:** `#F8FCFA`  
+**Text Dark:** `#17343B`
+
+Use warm orange and coral accents sparingly for feeding interactions, shrimp illustrations, and meaningful notifications.
+
+Use green, yellow, orange, and red only for statuses where the color conveys an actual meaning.
+
+Do not use alarming colors for normal farming conditions.
+
+## 3.2. Typography
+
+Use a clean font that supports Vietnamese accents correctly.
+
+Suggested:
+
+- Be Vietnam Pro.
+- Inter.
+- A similar readable sans-serif.
+
+Use:
+
+- Clear heading hierarchy.
+- Comfortable body text.
+- Strong numeric readability.
+- Consistent spacing.
+- Clear form labels.
+- High contrast.
+
+## 3.3. Motion design
+
+Use subtle animations to make the world feel alive.
+
+Examples:
+
+- Fish swimming.
+- Eels moving slowly.
+- Shrimp moving near the bottom.
+- Gentle water movement.
+- Soft sunlight rays.
+- Floating bubbles.
+- Gentle plant movement.
+- Smooth menu transitions.
+- Animated feeding actions.
+
+Motion must be purposeful.
+
+Provide reduced-motion support.
+
+Maintain good performance on ordinary laptops and mobile devices.
+
+---
+
+# 4. WEBSITE INFORMATION ARCHITECTURE
+
+Use exactly five primary navigation entries:
+
+1. Home / Trang chủ.
+2. AquaFarm / Trang trại.
+3. AquaSim / Nuôi thử.
+4. AquaMentor / Trợ lý AI.
+5. Passport / Hồ sơ.
+
+AQUAVERSE has four functional modules; Home is the landing experience.
+
+Do not create additional top-level modules.
+
+The navigation should remain consistent across all pages.
+
+## Desktop navigation
+
+Create a polished, compact top navigation bar with:
+
+- AQUAVERSE logo.
+- Primary navigation.
+- VI/EN switcher.
+- User profile or demo status.
+- Account menu when authenticated.
+
+## Mobile navigation
+
+Use a bottom navigation bar or another intuitive compact mobile navigation solution.
+
+Ensure the four core modules are easy to access with one hand.
+
+Do not simply shrink the desktop navigation until it becomes unusable.
+
+---
+
+# 5. HOME — AN INTERACTIVE UNDERWATER WORLD
+
+## Goal
+
+Make the landing page feel like entering the AQUAVERSE universe.
+
+The homepage should create an immediate impression:
+
+**"This is a living aquaculture world, not just another management website."**
+
+## 5.1. Hero section
+
+Create a full-width immersive underwater scene.
+
+Illustrate:
+
+- A gracefully swimming eel.
+- Small groups of fish.
+- A shrimp.
+- Aquatic plants.
+- Sunlight filtering through water.
+- Slow-moving bubbles.
+- Subtle parallax layers.
+
+Use custom illustrated assets or scalable SVG artwork.
+
+Avoid generic photographic hero images.
+
+Use original visual assets suitable for a premium educational and professional product.
+
+## 5.2. Hero copy
+
+Vietnamese:
+
+**Khám phá thế giới nuôi thủy sản theo cách của bạn.**
+
+Supporting text:
+
+**Quản lý trang trại, nuôi thử các kịch bản, hỏi trợ lý AI và lưu giữ hành trình của từng vụ nuôi — tất cả trong một thế giới tương tác.**
+
+English:
+
+**Explore aquaculture your way.**
+
+Supporting text:
+
+**Manage your farm, experiment with farming scenarios, consult your AI companion, and preserve every production journey — all in one interactive world.**
+
+## 5.3. Primary actions
+
+Provide two prominent buttons:
+
+**Khám phá trang trại / Explore My Farm**
+
+**Thử mô phỏng / Try Simulation**
+
+The buttons must navigate to working application pages.
+
+## 5.4. Explore the product
+
+As users scroll, introduce the four modules through illustrated interactive previews.
+
+Each preview should:
+
+- Have a unique visual identity.
+- Demonstrate its purpose.
+- Respond to hover or touch.
+- Provide a direct navigation action.
+
+Do not present the four modules as identical generic feature cards.
+
+---
+
+# 6. AQUAFARM — THE FARM MANAGEMENT WORLD
+
+## Core vision
+
+AquaFarm is a living digital representation of the user's real aquaculture farm.
+
+This is one of the most important parts of AQUAVERSE.
+
+The user should visually explore their farm instead of navigating through endless forms.
+
+## 6.1. Main interface
+
+Design a unified three-part workspace:
+
+**A. Interactive 2D farm map**
+
+The central visual area.
+
+**B. Farm unit explorer**
+
+A searchable list of tanks, ponds, and cages.
+
+**C. Selected farming unit details**
+
+A contextual panel displaying information about the selected unit.
+
+The three areas must work together.
+
+On desktop, the farm map should occupy the largest area.
+
+On mobile, use a full-width map and a bottom sheet for unit details.
+
+## 6.2. Farm map appearance
+
+Create a polished 2D illustrated aquaculture farm.
+
+Possible elements:
+
+- Concrete tanks.
+- Mud-free eel tanks.
+- Earthen ponds.
+- Floating cages.
+- Walkways.
+- Water channels.
+- Small pumps.
+- Feeding equipment.
+- Aerators.
+- Aquatic plants.
+- Small farmer character.
+- Environmental decoration.
+
+Choose a coherent top-down or slightly isometric illustration system.
+
+Do not mix multiple inconsistent perspective styles.
+
+The map must remain easy to read and edit.
+
+## 6.3. Farm mapping modes
+
+Support three complementary configuration methods.
+
+### Mode A — Automatic layout generation
+
+Users enter:
+
+- Number of rows.
+- Number of columns.
+- Farming unit type.
+- Unit naming prefix.
+
+Example:
+
+4 rows × 5 columns → 20 tanks.
+
+The system displays the generated layout.
+
+Users can then edit it manually.
+
+### Mode B — Reference photograph or drone image
+
+Allow users to upload a photograph or aerial image.
+
+The image becomes a reference layer behind the farm layout.
+
+Users should be able to:
+
+- Adjust opacity.
+- Position the image.
+- Rotate it.
+- Scale it.
+- Place farming units over the image.
+
+Do not present image alignment as a surveyed geographic measurement.
+
+### Mode C — GPS/map location
+
+Allow selecting the farm location using:
+
+- Manual coordinates.
+- Map marker placement.
+- Browser GPS permission when available.
+
+Show the accuracy of the device location when available.
+
+Location must be optional.
+
+## 6.4. Interactive tank behavior
+
+When the user clicks a tank:
+
+1. Highlight the selected tank.
+2. Smoothly focus the camera.
+3. Open a contextual information panel.
+4. Display the active production cycle.
+5. Show recent journal information.
+6. Offer direct actions.
+
+Example:
+
+**Tank A05 — Mud-free Eel Farming**
+
+- Species: Swamp eel.
+- Stocked animals: 1,000.
+- Production day: Based on recorded stocking date.
+- Latest feeding record.
+- Latest water observations.
+- Latest measured weight.
+- Recorded expenses.
+- Current cycle status.
+
+Do not display invented operational values in Connected Mode.
+
+## 6.5. Direct farm interactions
+
+Provide useful actions directly from the selected tank:
+
+- Record Feeding.
+- Record Water Measurement.
+- Record Growth Sample.
+- Record Expense.
+- View Journal.
+- Edit Tank.
+- Start Simulation.
+- Ask AquaMentor.
+- Open Passport.
+
+These actions must preserve the selected farm, unit, and production-cycle context.
+
+## 6.6. Game-like feedback
+
+Make real journal interactions visually satisfying.
+
+Examples:
+
+**Recording feeding**
+
+The user enters the actual quantity of feed.
+
+After successful API confirmation, show a brief animation of a feeding bag or feed being added to the tank.
+
+Display:
+
+**Đã ghi nhận 1,5 kg thức ăn.**
+
+English:
+
+**1.5 kg of feed recorded.**
+
+The animation must not replace the real backend save operation.
+
+**Recording water measurements**
+
+Show the updated environmental readings in the tank panel.
+
+Do not automatically change water color to indicate danger unless supported by documented rules.
+
+**Recording growth**
+
+Update the growth display from actual measurements.
+
+Clearly distinguish recorded samples from estimated overall biomass.
+
+## 6.7. Farm layout editing
+
+Provide a dedicated Edit Layout mode.
+
+Support:
+
+- Dragging farming units.
+- Resizing units.
+- Renaming units.
+- Repositioning units.
+- Adding new units.
+- Selecting unit types.
+- Saving layout changes.
+- Cancelling unsaved changes.
+- Zooming and panning.
+
+When users search or filter farming units, their physical positions must remain unchanged.
+
+Prevent accidental removal of farming units with active production histories.
+
+## 6.8. Data presentation
+
+Create beautiful but practical information panels.
+
+Use:
+
+- Small metric cards.
+- Clear activity timelines.
+- Minimal charts.
+- Useful status labels.
+- Recent activity lists.
+- Clear calls to action.
+
+Avoid presenting all statistics simultaneously.
+
+The farm map remains the main focus.
+
+---
+
+# 7. AQUASIM — AN ACTUAL INTERACTIVE AQUACULTURE GAME
+
+## This is the most important visual redesign
+
+AquaSim must feel like an engaging aquaculture management game with meaningful decisions.
+
+It must NOT be a static aquarium illustration accompanied by numbers.
+
+The user should feel that they are actively managing an experimental production cycle.
+
+## 7.1. Core gameplay loop
+
+**Choose Species → Set Up Tank → Start Farming → Advance Time → Observe Growth → Make Decisions → Respond to Events → Harvest → Review Results.**
+
+## 7.2. Simulation modes
+
+Provide:
+
+### Start a New Trial
+
+Users configure a hypothetical farm scenario.
+
+### Simulate My Farm
+
+Users select a real AquaFarm production cycle.
+
+The frontend imports available information from the existing backend.
+
+The imported values are used to initialize a separate simulation scenario.
+
+Real journal records must never be modified by simulated actions.
+
+## 7.3. Setup screen
+
+Allow users to configure:
+
+- Species.
+- Farming system.
+- Initial population.
+- Initial average weight.
+- Reference growth assumptions.
+- Production duration.
+- Feed conversion assumptions.
+- Feed price.
+- Seed price.
+- Selling price.
+- Other operating costs.
+- Expected survival.
+
+Place advanced assumptions inside collapsible panels.
+
+Use friendly explanations and tooltips.
+
+## 7.4. Main gameplay scene
+
+The central area must contain an interactive illustrated farming environment.
+
+Examples:
+
+For mud-free eel:
+
+- A visible eel tank.
+- Several animated eels representing the population.
+- A water surface.
+- Submerged shelters or suitable visual structures.
+- Feeding interactions.
+- Gentle environmental animation.
+
+For freshwater fish:
+
+- A pond or tank.
+- Swimming fish.
+- Aquaculture equipment.
+
+For shrimp:
+
+- A pond or tank.
+- Shrimp near the bottom.
+- Appropriate movement patterns.
+
+The design should look like a beautifully polished 2D farming management game.
+
+## 7.5. Observable time progression
+
+Display:
+
+- Current day.
+- Total simulation duration.
+- Timeline.
+- Play/pause.
+- Speed controls.
+- Step forward.
+- Reset.
+
+Examples:
+
+Day 1 → Day 15 → Day 30 → Day 60 → Day 90.
+
+When time advances:
+
+- Modeled animal size should visibly reflect modeled weight.
+- Feed consumption should accumulate.
+- Costs should accumulate.
+- Estimated biomass should change according to backend calculations.
+- The financial result should update.
+
+Every displayed change must come from the existing backend simulation result.
+
+Do not independently invent animal growth values in the frontend.
+
+## 7.6. Interactive feeding
+
+Include a visually appealing feeding interaction.
+
+Example:
+
+The user clicks a feed bag or a **Feed** action.
+
+A short animation shows feed being poured into the simulated farming unit.
+
+The frontend submits a simulation action to the existing backend.
+
+The backend recalculates the scenario.
+
+The updated modeled quantities appear in the interface.
+
+If the backend does not support a requested action, present it as an unavailable or design-preview action rather than silently fabricating results.
+
+## 7.7. Decision events
+
+Add visually polished event panels.
+
+Examples:
+
+**Feed Price Increase**
+
+A simulated feed price increases by 15%.
+
+User decisions:
+
+- Continue with current assumptions.
+- Adjust feed-price assumptions.
+- Compare with a baseline scenario.
+
+**Harvest Decision**
+
+The user may compare harvesting now with extending the production duration.
+
+**Environmental Scenario**
+
+A hypothetical environmental condition changes.
+
+Only show biologically modeled consequences when the existing engine supports them.
+
+Otherwise clearly label the event as a qualitative or user-configured scenario assumption.
+
+## 7.8. Live simulation dashboard
+
+Show only essential modeled values:
+
+- Average weight.
+- Biomass.
+- Simulated population.
+- Cumulative feed consumption.
+- Total costs.
+- Estimated revenue.
+- Estimated balance.
+
+Use clean numeric cards with subtle transition animations.
+
+Avoid excessive charts.
+
+## 7.9. Scenario comparison
+
+Allow the user to compare two saved scenarios.
+
+Use a split comparison interface.
+
+Example:
+
+**Scenario A — 90 Days**
+
+versus
+
+**Scenario B — 120 Days**
+
+Show actual backend-computed differences.
+
+Highlight:
+
+- Biomass.
+- Feed.
+- Cost.
+- Revenue.
+- Estimated balance.
+- Major assumptions.
+
+Provide explanations without overstating scientific certainty.
+
+## 7.10. End-of-cycle report
+
+Create a satisfying end-of-cycle moment.
+
+Show:
+
+- Summary of the simulated production journey.
+- Final modeled results.
+- User decisions.
+- Scenario events.
+- Financial comparison.
+- Model assumptions.
+- Important limitations.
+
+Use an elegant report interface, not an arcade-style victory screen.
+
+Include a prominent warning:
+
+Vietnamese:
+
+**Kết quả mô phỏng dựa trên giả định, không bảo đảm kết quả nuôi thực tế.**
+
+English:
+
+**Simulation results are assumption-based and do not guarantee real farming outcomes.**
+
+---
+
+# 8. AQUAMENTOR — YOUR PERSONAL AQUACULTURE COMPANION
+
+## Vision
+
+AquaMentor should feel like a helpful, intelligent aquaculture companion integrated into the farming world.
+
+Not a generic chatbot interface copied from a messaging app.
+
+## 8.1. Character design
+
+Create a friendly AQUAVERSE AI mascot.
+
+It can be a small aquatic robot with a gentle teal glow.
+
+Use subtle animations:
+
+- Idle breathing.
+- Eye movement.
+- Thinking animation.
+- Greeting.
+- Small contextual responses.
+
+Keep animations elegant and lightweight.
+
+## 8.2. Main chatbot layout
+
+Desktop:
+
+- Conversation area.
+- Compact selected-farm context.
+- Suggested questions.
+- Source references.
+- Optional conversation history.
+
+Mobile:
+
+- Full-screen chat.
+- Clearly visible text input.
+- Collapsible context information.
+- Easy access to saved conversations.
+
+## 8.3. Personalized farm context
+
+Display the current scope clearly.
+
+Example:
+
+**Current Context: Farm Long An / Tank A05 / Cycle 02**
+
+Allow users to select or remove farm context.
+
+The AI should use only authorized farm information.
+
+The frontend must not claim that private farm information was consulted when no backend context was provided.
+
+## 8.4. Suggested questions
+
+Vietnamese examples:
+
+- "Quy trình cơ bản nuôi lươn không bùn là gì?"
+- "Bể A05 đã ăn bao nhiêu thức ăn trong tuần này?"
+- "Tôi còn thiếu những dữ liệu môi trường nào?"
+- "Tại sao hai kịch bản nuôi có kết quả khác nhau?"
+- "Tôi cần kiểm tra những gì khi lươn giảm ăn?"
+
+English examples:
+
+- "What is the basic mud-free eel farming process?"
+- "How much feed has Tank A05 received this week?"
+- "Which water-quality observations are missing?"
+- "Why do these simulation scenarios produce different results?"
+- "What should I check if my eels are eating less?"
+
+## 8.5. Source display
+
+AquaMentor already has backend retrieval and evidence functionality.
+
+Design a source-reference panel showing:
+
+- Source title.
+- Author or organization when provided.
+- Publication year when provided.
+- Source link when available.
+- Relevant species.
+- Evidence status.
+
+Do not generate fake citations.
+
+Clearly communicate whether an answer is:
+
+- Based on farm records.
+- Based on retrieved knowledge.
+- Based on a saved simulation.
+- A general explanation.
+- Limited by missing evidence.
+
+## 8.6. AI status
+
+Use the actual backend status.
+
+When the backend is operating in evidence-only mode, do not claim that a fully connected generative AI model is active.
+
+If the backend does not support a question, show a meaningful limitation message.
+
+## 8.7. Privacy
+
+Explain clearly that chat history may be stored in the application's database.
+
+Never place provider API keys in the frontend.
+
+---
+
+# 9. AQUATIC STOCK PASSPORT — THE DIGITAL LIFE STORY
+
+## Vision
+
+Make the stock passport feel like the digital identity and production history of an aquaculture batch.
+
+Use a polished design inspired by:
+
+- Digital identity cards.
+- Agricultural product passports.
+- Chronological storytelling.
+- Production documentation.
+
+The Vietnamese concept is:
+
+**"Giấy khai sinh và nhật ký cuộc đời của một vụ nuôi."**
+
+The English description is:
+
+**"A digital identity and production journey for an aquaculture batch."**
+
+## 9.1. Passport overview
+
+Display:
+
+- Farm.
+- Farming unit.
+- Species.
+- Stocking date.
+- Initial population.
+- Current production status.
+- Batch identity when applicable.
+
+## 9.2. Production timeline
+
+Create an interactive vertical or horizontal timeline.
+
+Examples:
+
+- Stocking.
+- Feeding records.
+- Water measurements.
+- Growth samples.
+- Maintenance.
+- Mortality records.
+- Harvest.
+
+Timeline items should be expandable.
+
+Opening a timeline entry should reveal the corresponding actual recorded information.
+
+## 9.3. Digital passport visual
+
+Use a premium but restrained card design.
+
+Include:
+
+- AQUAVERSE branding.
+- Production-cycle identity.
+- Aquatic species illustration.
+- Production metadata.
+- Record status.
+- Direct export action.
+
+## 9.4. Export
+
+Provide a real PDF download action linked to the existing backend.
+
+The interface should handle:
+
+- Loading.
+- Download success.
+- Download failure.
+- Missing passport information.
+
+Do not generate a fake certificate.
+
+Do not imply that the passport is a government-issued certification or independent quality accreditation.
+
+## 9.5. Simulation separation
+
+If a saved simulation is referenced in a passport-related interface, place it in a separate planning section.
+
+Do not mix estimated simulation values into actual production history.
+
+---
+
+# 10. CROSS-MODULE INTERACTION
+
+AQUAVERSE must feel like ONE connected world.
+
+## 10.1. Shared context
+
+Maintain:
+
+- Selected farm.
+- Selected farming unit.
+- Selected production cycle.
+- Selected species.
+
+Example:
+
+**Farm Long An → Tank A05 → Production Cycle 02**
+
+Switching modules should preserve this context.
+
+## 10.2. Contextual navigation
+
+From AquaFarm:
+
+**Run Simulation** opens AquaSim using the selected cycle.
+
+**Ask AquaMentor** opens the chat with the relevant authorized context.
+
+**View Passport** opens the selected cycle's passport.
+
+From AquaSim:
+
+**Ask AI to Explain** opens AquaMentor with the saved scenario context.
+
+From Passport:
+
+**View Farm** returns to the corresponding farming unit.
+
+These transitions should be smooth and intuitive.
+
+## 10.3. Shared loading and error states
+
+Handle:
+
+- Missing farm selection.
+- Missing active production cycle.
+- Expired login.
+- Failed API requests.
+- Missing journal data.
+- Unauthorized records.
+- Offline backend.
+- Empty simulation history.
+- Failed PDF export.
+
+Provide localized error messages.
+
+Do not silently replace failed requests with mock data.
+
+---
+
+# 11. EXISTING AQUAVERSE BACKEND API CONTRACT
+
+The following routes are verified from the existing AQUAVERSE backend source.
+
+Use them as integration targets.
+
+**Do not invent new backend endpoint paths.**
+
+The exact request and response schemas must be confirmed from the existing FastAPI OpenAPI specification when provided.
+
+## 11.1. Health and authentication
+
+```text
+GET  /api/health
+
+GET  /api/auth/me
+POST /api/auth/login
+POST /api/auth/demo-session
+POST /api/auth/logout
+```
+
+Authentication uses session cookies.
+
+A valid session response contains user information and a CSRF token.
+
+Use `credentials: "include"`.
+
+For state-changing requests, send the CSRF token in:
+
+`X-AQUAVERSE-CSRF`
+
+Keep the token in memory.
+
+Do not store authentication secrets or CSRF tokens in localStorage.
+
+Demo-session creation is only allowed when the existing backend explicitly permits it.
+
+Do not create an unauthenticated fallback that bypasses the backend.
+
+## 11.2. Species and farming systems
+
+```text
+GET /api/species
+GET /api/species/catalog
+GET /api/culture-systems
+```
+
+The species catalog exposes support information.
+
+Do not make unsupported species appear fully simulated or biologically validated.
+
+## 11.3. AquaFarm
+
+```text
+GET  /api/farms
+POST /api/farms
+
+GET  /api/farms/{farm_id}/units
+POST /api/farms/{farm_id}/units
+
+GET  /api/units/{unit_id}/cycles
+POST /api/units/{unit_id}/cycles
+
+GET  /api/farms/{farm_id}/map
+GET  /api/farms/{farm_id}/cycle-overview
+
+POST /api/farms/{farm_id}/map/generate
+POST /api/farms/{farm_id}/map/arrange
+
+PUT  /api/farms/{farm_id}/map/location
+PUT  /api/farms/{farm_id}/map/background
+
+POST /api/farms/{farm_id}/map/image
+GET  /api/farms/{farm_id}/map/image
+```
+
+Additional map update routes already exist.
+
+Inspect the provided OpenAPI specification before implementing update or deletion payloads.
+
+## 11.4. Farm journal
+
+```text
+GET  /api/cycles/{cycle_id}/feeding-records
+POST /api/cycles/{cycle_id}/feeding-records
+
+GET  /api/cycles/{cycle_id}/water-records
+POST /api/cycles/{cycle_id}/water-records
+
+GET  /api/cycles/{cycle_id}/growth-samples
+POST /api/cycles/{cycle_id}/growth-samples
+
+GET  /api/cycles/{cycle_id}/expenses
+POST /api/cycles/{cycle_id}/expenses
+
+GET  /api/cycles/{cycle_id}/care-activities
+POST /api/cycles/{cycle_id}/care-activities
+
+GET  /api/cycles/{cycle_id}/summary
+```
+
+Audited journal correction routes also exist under:
+
+```text
+/api/cycles/{cycle_id}/journal/
+```
+
+Use the backend schema to determine the required correction category, record identifier, reason, and data payload.
+
+## 11.5. Shared integration
+
+```text
+GET /api/integration/owned-cycles
+GET /api/integration/cycles/{cycle_id}
+GET /api/integration/cycles/{cycle_id}/consistency
+GET /api/integration/farms/{farm_id}/overview
+```
+
+Use these routes to maintain consistent farm context and avoid unnecessary duplicate data fetching.
+
+## 11.6. AquaSim
+
+```text
+GET  /api/simulation/game/farm-cycles
+POST /api/simulation/game/timeline
+
+GET  /api/simulation/game/scenarios
+POST /api/simulation/game/scenarios
+
+GET  /api/simulation/game/scenarios/{scenario_id}
+```
+
+The simulation timeline endpoint returns a sequence of modeled daily states.
+
+Render the animated environment and statistics from those returned states.
+
+Saved scenario creation expects a title and scenario input.
+
+Use the backend's actual schema.
+
+Do not build a competing simulation engine in React.
+
+## 11.7. AquaMentor
+
+```text
+GET  /api/mentor/status
+GET  /api/mentor/sources
+POST /api/mentor/ask
+```
+
+The ask endpoint accepts a request including:
+
+```typescript
+{
+  question: string;
+  species_id: string;
+  history?: Array<{
+    role: "user" | "assistant";
+    content: string;
+  }>;
+  cycle_id?: number | null;
+  scenario_ids?: number[] | null;
+}
+```
+
+Only provide `scenario_ids` when the backend's contextual requirements are satisfied.
+
+The backend determines whether the answer comes from farm observations, saved simulations, or knowledge retrieval.
+
+Do not fake scientific answers inside the frontend.
+
+Conversation history endpoints also exist under:
+
+`/api/mentor/conversations`
+
+Inspect the API schema before integrating those actions.
+
+## 11.8. Passport
+
+```text
+GET /api/cycles/{cycle_id}/passport
+GET /api/cycles/{cycle_id}/passport.pdf
+GET /api/cycles/{cycle_id}/batches
+```
+
+The PDF export must use the existing backend response.
+
+Use a protected authenticated request.
+
+Do not assume the PDF URL is publicly accessible.
+
+---
+
+# 12. FRONTEND CODE ARCHITECTURE
+
+Create a maintainable structure similar to:
+
+```text
+src/
+  app/
+    App.tsx
+    AppRouter.tsx
+    AppProviders.tsx
+
+  components/
+    Navigation/
+    LanguageSwitcher/
+    WorldBackground/
+    LoadingState/
+    ErrorState/
+    Modal/
+    Toast/
+    ContextSelector/
+
+  features/
+    home/
+    farm/
+      FarmWorld.tsx
+      FarmMap.tsx
+      FarmUnit.tsx
+      FarmUnitPanel.tsx
+      FarmEditor.tsx
+      FarmJournal.tsx
+    simulation/
+      SimulationWorld.tsx
+      SpeciesSelector.tsx
+      SimulationControls.tsx
+      SimulationEvents.tsx
+      ScenarioComparison.tsx
+      SimulationReport.tsx
+    mentor/
+      MentorChat.tsx
+      MentorMascot.tsx
+      MentorSources.tsx
+    passport/
+      PassportCard.tsx
+      PassportTimeline.tsx
+      PassportDetails.tsx
+
+  api/
+    client.ts
+    auth.ts
+    farms.ts
+    journals.ts
+    simulation.ts
+    mentor.ts
+    passports.ts
+
+  context/
+    FarmContext.tsx
+    LanguageContext.tsx
+    AuthContext.tsx
+
+  i18n/
+    vi.ts
+    en.ts
+
+  types/
+    api.ts
+    domain.ts
+
+  styles/
+    tokens.css
+    global.css
+    animations.css
+```
+
+This structure is a suggested frontend organization, not a mandate to rewrite the existing backend.
+
+## 12.1. API adapter
+
+Use typed services.
+
+For example:
+
+```typescript
+export interface Farm {
+  id: number;
+  name: string;
+  region: string | null;
+}
+
+export interface ProductionCycle {
+  id: number;
+  unit_id: number;
+  species_id: string;
+  start_date: string;
+  stocked_count: number;
+  stocked_avg_weight_g: number | null;
+  status: string;
+}
+```
+
+These are known basic fields.
+
+Generate comprehensive types from the supplied FastAPI OpenAPI specification wherever possible.
+
+Do not invent required backend properties.
+
+## 12.2. API errors
+
+Handle:
+
+- 401: Session expired or authentication required.
+- 403: Access denied.
+- 404: Record not found.
+- 409: Business rule conflict.
+- 422: Validation error.
+- 429: Rate limit.
+- 5xx: Server failure.
+
+Show localized, understandable messages.
+
+Do not present an operation as successful until the backend confirms it.
+
+## 12.3. Mock data isolation
+
+For previewing inside Google AI Studio, create a dedicated adapter such as:
+
+```text
+src/demo/demoData.ts
+src/demo/demoAdapter.ts
+```
+
+All demonstration data must be explicitly marked as synthetic.
+
+When Connected Mode is active, never fall back silently to these mock values.
+
+Do not store real farm records only in React state or browser localStorage.
+
+---
+
+# 13. RESPONSIVE UX REQUIREMENTS
+
+## Desktop
+
+Prioritize:
+
+- Wide interactive scenes.
+- Map navigation.
+- Detail panels.
+- Easy access to editing controls.
+- Clear information hierarchy.
+
+## Tablet
+
+Support:
+
+- Touch interactions.
+- Collapsible side panels.
+- Comfortable form input.
+- Responsive farm maps.
+
+## Mobile
+
+Prioritize:
+
+- Bottom navigation.
+- Large touch targets.
+- Map zooming and panning.
+- Bottom-sheet details.
+- Compact simulation controls.
+- Accessible forms.
+- Minimal horizontal scrolling.
+
+Avoid tiny buttons and hover-only interactions.
+
+The farm map and simulation must still be usable on a smartphone.
+
+---
+
+# 14. PERFORMANCE REQUIREMENTS
+
+The application should remain smooth on an ordinary modern laptop and mobile phone.
+
+Optimize:
+
+- SVG animation.
+- Canvas rendering when appropriate.
+- Component re-rendering.
+- Scene asset loading.
+- Farm map panning.
+- Large unit collections.
+- State synchronization.
+- API request frequency.
+
+Do not render one animated animal per actual animal in the farm.
+
+Use representative visual populations.
+
+Support reduced motion.
+
+Avoid unnecessary heavy game engines unless clearly justified.
+
+---
+
+# 15. ACCESSIBILITY
+
+Implement:
+
+- Semantic controls.
+- Keyboard navigation.
+- Visible focus indicators.
+- Accessible form labels.
+- Sufficient contrast.
+- Screen reader descriptions.
+- Reduced-motion support.
+- Accessible error messages.
+- Touch-friendly interactions.
+
+Important operations must not depend exclusively on dragging.
+
+Provide an alternative list or form-based editing mode for farm units.
+
+---
+
+# 16. UI/UX ACCEPTANCE REQUIREMENTS
+
+The frontend must successfully demonstrate the following experience.
+
+## Test A — Language switching
+
+1. Open AQUAVERSE in Vietnamese.
+2. Switch to English.
+3. Verify all interface text changes.
+4. Navigate through all modules.
+5. Switch back to Vietnamese.
+6. Verify selected farm context and entered values remain unchanged.
+
+## Test B — AquaFarm
+
+1. Create a demo farm.
+2. Generate a 4 × 5 layout.
+3. Select Tank A05.
+4. Open the information panel.
+5. Record a feeding entry.
+6. Show success feedback after API confirmation.
+7. Reload the page.
+8. Verify the record persists.
+9. Open the same unit on mobile.
+
+## Test C — AquaSim
+
+1. Select mud-free eel farming.
+2. Start a 90-day trial.
+3. Advance the simulation.
+4. Verify that modeled statistics change.
+5. Pause the simulation.
+6. Change a scenario assumption.
+7. Recalculate the scenario.
+8. Compare results.
+9. Save and reopen the scenario.
+10. Confirm the 2D scene reflects backend simulation state.
+
+## Test D — AquaMentor
+
+1. Select the current farming unit.
+2. Open AquaMentor.
+3. Ask a question about recent feeding.
+4. Verify the backend response is displayed correctly.
+5. Ask a general aquaculture question.
+6. Display any actual source references.
+7. Switch languages without losing chat context.
+
+## Test E — Passport
+
+1. Select a production cycle.
+2. Open its stock passport.
+3. Review the timeline.
+4. Verify actual recorded entries.
+5. Export the backend-generated PDF.
+6. Confirm simulated results are not shown as actual farming records.
+
+## Test F — Safety
+
+Verify that:
+
+- Unauthorized records are not accessible.
+- Invalid or missing farm context is handled gracefully.
+- Mock data never appears as real farm data.
+- API failures do not show false success messages.
+- Authentication is managed by the existing backend.
+- No API keys are exposed in the frontend.
+
+---
+
+# 17. QUALITY STANDARD — WHAT THE RESULT SHOULD FEEL LIKE
+
+When a user enters AQUAVERSE, they should feel that the website is a coherent interactive world.
+
+When they open AquaFarm, they should feel as if they are standing above a digital version of their own farm.
+
+When they select a tank, it should respond like an interactive game object.
+
+When they record an activity, the interface should provide satisfying visual feedback while saving real data.
+
+When they open AquaSim, they should feel as if they are managing a small experimental aquaculture ecosystem.
+
+When time advances, animals and modeled outcomes should visibly change.
+
+When they make a decision, they should understand its consequences.
+
+When they consult AquaMentor, they should feel that the assistant understands the selected farming context.
+
+When they open the passport, they should see the complete documented journey of a production cycle.
+
+**The entire product should feel alive, interconnected, easy to understand, and professionally engineered.**
+
+---
+
+# 18. DEVELOPMENT AND DELIVERY INSTRUCTIONS
+
+You must produce an actual working React application, not merely design recommendations.
+
+## Required deliverables
+
+1. A complete interactive React frontend.
+2. Vietnamese and English localization.
+3. Responsive desktop and mobile layouts.
+4. Original aquatic 2D visual assets.
+5. Interactive farm map components.
+6. Animated simulation components.
+7. AquaMentor chat interface.
+8. Stock passport interface.
+9. Centralized API client.
+10. Existing FastAPI integration adapters.
+11. Isolated mock preview adapter.
+12. Typed data models.
+13. Buildable source files.
+14. Clear local integration instructions.
+15. List of any unsupported or unimplemented backend interactions.
+
+## Important implementation behavior
+
+If the existing backend source or OpenAPI schema is attached:
+
+- Read it carefully.
+- Follow the real API contracts.
+- Preserve authentication conventions.
+- Use actual backend route names.
+- Adapt the frontend to the real models.
+- Do not rewrite the backend.
+
+If the backend source is not attached:
+
+- Use the verified endpoint inventory above.
+- Create adapters with clearly identified missing schema details.
+- Keep mock preview data isolated.
+- Do not invent unverified API payloads.
+- Clearly identify what requires integration testing.
+
+Use modular components rather than one enormous React file.
+
+Build the visual design and actual interactions together.
+
+Keep the code exportable and maintainable.
+
+Do not silently add Firebase, an additional database, or another backend.
+
+Do not deploy publicly without user authorization.
+
+---
+
+# FINAL DESIGN DIRECTIVE
+
+**BUILD THE COMPLETE BILINGUAL AQUAVERSE FRONTEND.**
+
+The website must combine:
+
+- An immersive animated underwater landing page.
+- An editable interactive 2D farm world.
+- A meaningful game-like aquaculture simulation.
+- A context-aware AI companion interface.
+- A professional aquatic stock passport.
+- Seamless cross-module navigation.
+- Complete Vietnamese and English support.
+- Responsive desktop and mobile layouts.
+- An integration-ready React architecture.
+- Compatibility with the existing AQUAVERSE FastAPI backend.
+
+Do not create a conventional dashboard.
+
+Do not create a decorative website with nonfunctional buttons.
+
+Do not replace the existing backend.
+
+Do not fabricate real farm records or scientific simulation results.
+
+Create a living, interactive aquaculture management experience.
+
+**FINAL PRODUCT CONCEPT:**
+
+"AQUAVERSE is a living 2D aquaculture world where farmers can manage real production records, explore their farms visually, experiment with farming decisions, consult an intelligent aquaculture companion, and preserve the history of every production cycle."
+
+**START IMPLEMENTING THE REACT FRONTEND NOW. SHOW THE WORKING INTERACTIVE PREVIEW AND GENERATE ALL REQUIRED SOURCE CODE.**

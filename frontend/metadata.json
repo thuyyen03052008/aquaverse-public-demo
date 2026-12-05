@@ -1,0 +1,6 @@
+{
+  "name": "AQUAVERSE — Smart Aquaculture Companion",
+  "description": "An interactive bilingual 2D aquaculture management and simulation world for managing farms, testing scenarios, consulting an AI companion, and preserving aquatic stock passports.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": []
+}

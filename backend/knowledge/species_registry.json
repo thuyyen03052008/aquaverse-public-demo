@@ -1,0 +1,444 @@
+{
+  "registry_version": "1.0.0",
+  "reviewed_on": "2026-12-02",
+  "records": [
+    {
+      "id": "monopterus_albus",
+      "group_id": "eel",
+      "entity_type": "species",
+      "common_name_vi": "Lươn đồng",
+      "common_name_en": "Asian swamp eel",
+      "scientific_name": "Monopterus albus",
+      "accepted_taxonomy": "Monopterus albus (project pilot name; taxonomic review remains open)",
+      "local_aliases": [
+        "lươn đồng",
+        "lươn không bùn"
+      ],
+      "regional_relevance": "priority_pilot",
+      "compatible_culture_systems": [
+        "mudfree_tank"
+      ],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": true,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": true,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "operational_pilot",
+      "validation_status": "pilot_workflow_exists_biological_validation_limited",
+      "source_references": [
+        "project_spec_20261202",
+        "fishbase_monopterus_albus"
+      ],
+      "lineage_id": "monopterus",
+      "last_reviewed": "2026-12-02",
+      "water_environment": [
+        "freshwater"
+      ]
+    },
+    {
+      "id": "anguilla_marmorata",
+      "group_id": "eel",
+      "entity_type": "species",
+      "common_name_vi": "Cá chình hoa",
+      "common_name_en": "Giant mottled eel",
+      "scientific_name": "Anguilla marmorata",
+      "accepted_taxonomy": "Pending independent taxonomic review",
+      "local_aliases": [],
+      "regional_relevance": "candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_regional_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "anguilla",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "anguilla_bicolor_pacifica",
+      "group_id": "eel",
+      "entity_type": "species",
+      "common_name_vi": "Cá chình bông Thái Bình Dương",
+      "common_name_en": "Indonesian shortfin eel (Pacific subspecies)",
+      "scientific_name": "Anguilla bicolor pacifica",
+      "accepted_taxonomy": "Subspecies rank and regional use pending independent review",
+      "local_aliases": [],
+      "regional_relevance": "candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_regional_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "anguilla",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "anguilla_japonica",
+      "group_id": "eel",
+      "entity_type": "species",
+      "common_name_vi": "Lươn Nhật Bản",
+      "common_name_en": "Japanese eel",
+      "scientific_name": "Anguilla japonica",
+      "accepted_taxonomy": "Pending independent taxonomic and regional review",
+      "local_aliases": [],
+      "regional_relevance": "candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_regional_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "anguilla",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "pangasianodon_hypophthalmus",
+      "group_id": "freshwater_fish",
+      "entity_type": "species",
+      "common_name_vi": "Cá tra",
+      "common_name_en": "Striped catfish",
+      "scientific_name": "Pangasianodon hypophthalmus",
+      "accepted_taxonomy": "Pending independent taxonomic review",
+      "local_aliases": [],
+      "regional_relevance": "priority_candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_regional_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "pangasiid_catfish",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "pangasius_bocourti",
+      "group_id": "freshwater_fish",
+      "entity_type": "species",
+      "common_name_vi": "Cá basa",
+      "common_name_en": "Basa catfish",
+      "scientific_name": "Pangasius bocourti",
+      "accepted_taxonomy": "Pending independent taxonomic review",
+      "local_aliases": [],
+      "regional_relevance": "candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_regional_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "pangasiid_catfish",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "channa_striata",
+      "group_id": "freshwater_fish",
+      "entity_type": "species",
+      "common_name_vi": "Cá lóc",
+      "common_name_en": "Striped snakehead",
+      "scientific_name": "Channa striata",
+      "accepted_taxonomy": "Pending independent taxonomic review",
+      "local_aliases": [],
+      "regional_relevance": "priority_candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_regional_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "snakehead",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "oreochromis_niloticus",
+      "group_id": "freshwater_fish",
+      "entity_type": "species",
+      "common_name_vi": "Cá rô phi",
+      "common_name_en": "Nile tilapia",
+      "scientific_name": "Oreochromis niloticus",
+      "accepted_taxonomy": "Pending independent taxonomic review",
+      "local_aliases": [],
+      "regional_relevance": "priority_candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_regional_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "tilapia",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "red_tilapia_strain_or_hybrid",
+      "group_id": "freshwater_fish",
+      "entity_type": "strain_or_hybrid",
+      "common_name_vi": "Cá diêu hồng",
+      "common_name_en": "Red tilapia",
+      "scientific_name": null,
+      "accepted_taxonomy": "Strain or hybrid identity; do not treat as a universally separate species",
+      "local_aliases": [],
+      "regional_relevance": "candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "representation_only",
+      "validation_status": "strain_or_hybrid_identity_requires_source_specific_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "tilapia_strain_or_hybrid",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "anabas_testudineus",
+      "group_id": "freshwater_fish",
+      "entity_type": "species",
+      "common_name_vi": "Cá rô đồng",
+      "common_name_en": "Climbing perch",
+      "scientific_name": "Anabas testudineus",
+      "accepted_taxonomy": "Pending independent taxonomic review",
+      "local_aliases": [],
+      "regional_relevance": "candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_regional_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "climbing_perch",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "osphronemus_goramy",
+      "group_id": "freshwater_fish",
+      "entity_type": "species",
+      "common_name_vi": "Cá tai tượng",
+      "common_name_en": "Giant gourami",
+      "scientific_name": "Osphronemus goramy",
+      "accepted_taxonomy": "Pending independent taxonomic review",
+      "local_aliases": [],
+      "regional_relevance": "candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_regional_review",
+      "source_references": [
+        "project_spec_20261202"
+      ],
+      "lineage_id": "gourami",
+      "last_reviewed": "2026-12-02",
+      "water_environment": []
+    },
+    {
+      "id": "macrobrachium_rosenbergii",
+      "group_id": "shrimp_prawn",
+      "entity_type": "species",
+      "common_name_vi": "Tôm càng xanh",
+      "common_name_en": "Giant river prawn",
+      "scientific_name": "Macrobrachium rosenbergii",
+      "accepted_taxonomy": "Macrobrachium rosenbergii (De Man, 1879)",
+      "local_aliases": [],
+      "regional_relevance": "priority_candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_local_system_and_stage_review",
+      "source_references": [
+        "project_spec_20261202",
+        "fao_giant_river_prawn"
+      ],
+      "lineage_id": "freshwater_prawn",
+      "last_reviewed": "2026-12-02",
+      "water_environment": [
+        "freshwater grow-out; larval stage has different requirements"
+      ]
+    },
+    {
+      "id": "penaeus_monodon",
+      "group_id": "shrimp_prawn",
+      "entity_type": "species",
+      "common_name_vi": "Tôm sú",
+      "common_name_en": "Giant tiger shrimp",
+      "scientific_name": "Penaeus monodon",
+      "accepted_taxonomy": "Penaeus monodon (Fabricius, 1798)",
+      "local_aliases": [],
+      "regional_relevance": "priority_candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_local_system_and_stage_review",
+      "source_references": [
+        "project_spec_20261202",
+        "fao_giant_tiger_shrimp"
+      ],
+      "lineage_id": "penaeid_shrimp",
+      "last_reviewed": "2026-12-02",
+      "water_environment": [
+        "brackish or marine; farm-specific conditions require verification"
+      ]
+    },
+    {
+      "id": "litopenaeus_vannamei",
+      "group_id": "shrimp_prawn",
+      "entity_type": "species",
+      "common_name_vi": "Tôm thẻ chân trắng",
+      "common_name_en": "Whiteleg shrimp",
+      "scientific_name": "Litopenaeus vannamei",
+      "accepted_taxonomy": "Nomenclature variant requires taxonomic review; FAO cultured-species material also uses Penaeus vannamei",
+      "local_aliases": [
+        "Penaeus vannamei"
+      ],
+      "regional_relevance": "priority_candidate",
+      "compatible_culture_systems": [],
+      "supported_growth_stages": [],
+      "knowledge_coverage": {
+        "basic_identification": true,
+        "farm_record_management": false,
+        "species_specific_alerts": false,
+        "assumption_based_scenario_arithmetic": false,
+        "validated_quantitative_biological_model": false
+      },
+      "support_level": "catalog_only",
+      "validation_status": "catalog_entry_requires_taxonomic_and_local_system_review",
+      "source_references": [
+        "project_spec_20261202",
+        "fao_whiteleg_shrimp"
+      ],
+      "lineage_id": "penaeid_shrimp",
+      "last_reviewed": "2026-12-02",
+      "water_environment": [
+        "brackish or marine; farm-specific conditions require verification"
+      ]
+    }
+  ],
+  "sources": {
+    "project_spec_20261202": {
+      "title": "AQUAVERSE user-provided product specification",
+      "url": null,
+      "role": "Requested starting catalog; not independent biological validation"
+    },
+    "fishbase_monopterus_albus": {
+      "title": "FishBase: Monopterus albus",
+      "url": "https://www.fishbase.se/summary/Monopterus-albus",
+      "role": "Taxonomic and introductory reference only; not a husbandry recommendation"
+    },
+    "fao_giant_river_prawn": {
+      "title": "FAO Cultured Aquatic Species Information Programme: Macrobrachium rosenbergii",
+      "url": "https://www.fao.org/fishery/docs/DOCUMENT/aquaculture/CulturedSpecies/file/en/en_giantriverprawn.htm",
+      "role": "Species identification and life-stage context"
+    },
+    "fao_giant_tiger_shrimp": {
+      "title": "FAO Cultured Aquatic Species Information Programme: Penaeus monodon",
+      "url": "https://www.fao.org/fishery/docs/DOCUMENT/aquaculture/CulturedSpecies/file/en/en_gianttigerprawn.htm",
+      "role": "Species identification and culture reference"
+    },
+    "fao_whiteleg_shrimp": {
+      "title": "FAO Cultured Aquatic Species Information Programme: whiteleg shrimp",
+      "url": "https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_whitelegshrimp.htm",
+      "role": "Species naming and introductory reference; nomenclature requires current review"
+    }
+  }
+}

@@ -1,0 +1,544 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Official Mekong Living World Palette */
+  --color-deep-river: #102F36;
+  --color-mekong-teal: #197E83;
+  --color-mekong-teal-dark: #126166;
+  --color-aqua-mint: #83C9B0;
+  --color-tropical-green: #6F8E64;
+  --color-concrete-sand: #C5B99E;
+  --color-warm-sunlight: #D79560;
+  --color-clean-surface: #F5F8F3;
+
+  /* Semantic aliases preserved for compatibility */
+  --color-ocean-deep: #102F36;
+  --color-ocean-navy: #0C242A;
+  --color-aqua-teal: #197E83;
+  --color-aqua-teal-dark: #126166;
+  --color-fresh-mint: #83C9B0;
+  --color-seafoam: #DCEFE7;
+  --color-seafoam-soft: #EDF5F0;
+  --color-warm-sand: #C5B99E;
+  --color-sand-soft: #F3EFE4;
+  --color-surface: #F5F8F3;
+  --color-ink: #102F36;
+  --color-ink-muted: #4A666B;
+  --color-coral: #D79560;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: var(--color-deep-river);
+    background-color: var(--color-clean-surface);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: var(--color-mekong-teal);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Game-style HUD & World surface helpers */
+.mekong-hud-dark {
+  background: rgba(16, 47, 54, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(131, 201, 176, 0.24);
+  box-shadow: 0 12px 32px rgba(8, 25, 30, 0.28);
+}
+
+.mekong-hud-light {
+  background: rgba(245, 248, 243, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(16, 47, 54, 0.14);
+  box-shadow: 0 10px 28px rgba(16, 47, 54, 0.12);
+}
+
+/* Mekong Living World purposeful ambient animations */
+@keyframes aqua-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes aqua-sway {
+  0%, 100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes aqua-bubble {
+  0% {
+    transform: translateY(0px) scale(0.85);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.6;
+  }
+  85% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-130px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes aqua-swim-slow {
+  0%, 100% {
+    transform: translateX(0px) translateY(0px);
+  }
+  50% {
+    transform: translateX(22px) translateY(-5px);
+  }
+}
+
+@keyframes aqua-swim-left {
+  0%, 100% {
+    transform: translateX(0px) translateY(0px);
+  }
+  50% {
+    transform: translateX(-18px) translateY(4px);
+  }
+}
+
+@keyframes aqua-ray-shimmer {
+  0%, 100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.26;
+  }
+}
+
+@keyframes aqua-feed-drop {
+  0% {
+    transform: translateY(-28px) scale(0.9);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(42px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes aqua-ripple {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(1.95);
+    opacity: 0;
+  }
+}
+
+@keyframes aqua-breathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.015);
+  }
+}
+
+@keyframes mekong-sun-drift {
+  0%, 100% {
+    transform: translateX(0px) translateY(0px);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translateX(18px) translateY(-8px);
+    opacity: 0.45;
+  }
+}
+
+.animate-aqua-float {
+  animation: aqua-float 5.5s ease-in-out infinite;
+}
+
+.animate-aqua-sway {
+  transform-origin: bottom center;
+  animation: aqua-sway 6.2s ease-in-out infinite;
+}
+
+.animate-aqua-bubble {
+  animation: aqua-bubble 7s ease-in infinite;
+}
+
+.animate-aqua-swim-slow {
+  animation: aqua-swim-slow 9s ease-in-out infinite;
+}
+
+.animate-aqua-swim-left {
+  animation: aqua-swim-left 8s ease-in-out infinite;
+}
+
+.animate-aqua-ray {
+  animation: aqua-ray-shimmer 7.5s ease-in-out infinite;
+}
+
+.animate-aqua-feed-drop {
+  animation: aqua-feed-drop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-aqua-ripple {
+  animation: aqua-ripple 1.2s ease-out forwards;
+}
+
+.animate-aqua-breathe {
+  animation: aqua-breathe 3.8s ease-in-out infinite;
+}
+
+.animate-mekong-sun {
+  animation: mekong-sun-drift 9s ease-in-out infinite;
+}
+
+/* AQUI Animated 2D Companion — independently rigged body parts */
+@keyframes aqui-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5.5px);
+  }
+}
+
+@keyframes aqui-bounce-joy {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  28% {
+    transform: translateY(-9px) scale(1.025);
+  }
+  55% {
+    transform: translateY(-1px) scale(0.99);
+  }
+  78% {
+    transform: translateY(-5px) scale(1.015);
+  }
+}
+
+@keyframes aqui-tail-idle {
+  0%, 100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes aqui-tail-slow {
+  0%, 100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes aqui-tail-joy {
+  0%, 100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes aqui-fin-left {
+  0%, 100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes aqui-fin-right {
+  0%, 100% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes aqui-fin-wave {
+  0% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(-48deg);
+  }
+  34% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(-52deg);
+  }
+  66% {
+    transform: rotate(-26deg);
+  }
+  82% {
+    transform: rotate(-46deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes aqui-fin-speak-l {
+  0%, 100% {
+    transform: rotate(-8deg);
+  }
+  35% {
+    transform: rotate(14deg);
+  }
+  70% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes aqui-fin-speak-r {
+  0%, 100% {
+    transform: rotate(10deg);
+  }
+  40% {
+    transform: rotate(-16deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes aqui-fin-celebrate-l {
+  0%, 100% {
+    transform: rotate(-6deg);
+  }
+  45% {
+    transform: rotate(34deg);
+  }
+}
+
+@keyframes aqui-fin-celebrate-r {
+  0%, 100% {
+    transform: rotate(6deg);
+  }
+  45% {
+    transform: rotate(-34deg);
+  }
+}
+
+@keyframes aqui-antenna-pulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes aqui-thought-rise {
+  0% {
+    transform: translateY(4px) scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.92;
+  }
+  80% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateY(-10px) scale(1.06);
+    opacity: 0;
+  }
+}
+
+@keyframes aqui-talk-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes aqui-error-shake {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  45% {
+    transform: translateX(3px);
+  }
+  70% {
+    transform: translateX(-1.5px);
+  }
+}
+
+@keyframes aqui-water-surface {
+  0%, 100% {
+    transform: translateX(-4px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateX(5px);
+    opacity: 0.78;
+  }
+}
+
+.aqui-float-idle {
+  animation: aqui-float 4.4s ease-in-out infinite;
+}
+
+.aqui-float-slow {
+  animation: aqui-float 6.2s ease-in-out infinite;
+}
+
+.aqui-float-bounce {
+  animation: aqui-bounce-joy 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.aqui-error-nudge {
+  animation: aqui-error-shake 0.55s ease-in-out 1;
+}
+
+.aqui-tail-idle {
+  animation: aqui-tail-idle 3.4s ease-in-out infinite;
+}
+
+.aqui-tail-slow {
+  animation: aqui-tail-slow 5.6s ease-in-out infinite;
+}
+
+.aqui-tail-joy {
+  animation: aqui-tail-joy 1.4s ease-in-out infinite;
+}
+
+.aqui-fin-left-idle {
+  animation: aqui-fin-left 3.8s ease-in-out infinite;
+}
+
+.aqui-fin-right-idle {
+  animation: aqui-fin-right 3.8s ease-in-out infinite;
+}
+
+.aqui-fin-wave {
+  animation: aqui-fin-wave 1.55s ease-in-out infinite;
+}
+
+.aqui-fin-speak-l {
+  animation: aqui-fin-speak-l 1.35s ease-in-out infinite;
+}
+
+.aqui-fin-speak-r {
+  animation: aqui-fin-speak-r 1.2s ease-in-out infinite;
+}
+
+.aqui-fin-celebrate-l {
+  animation: aqui-fin-celebrate-l 0.9s ease-in-out 2;
+}
+
+.aqui-fin-celebrate-r {
+  animation: aqui-fin-celebrate-r 0.9s ease-in-out 2;
+}
+
+.aqui-antenna-pulse {
+  animation: aqui-antenna-pulse 1.5s ease-in-out infinite;
+}
+
+.aqui-thought-1 {
+  animation: aqui-thought-rise 2.2s ease-out infinite;
+}
+
+.aqui-thought-2 {
+  animation: aqui-thought-rise 2.2s ease-out 0.45s infinite;
+}
+
+.aqui-thought-3 {
+  animation: aqui-thought-rise 2.2s ease-out 0.9s infinite;
+}
+
+.aqui-talk-bar-1 {
+  animation: aqui-talk-bar 0.42s ease-in-out infinite;
+}
+
+.aqui-talk-bar-2 {
+  animation: aqui-talk-bar 0.36s ease-in-out 0.1s infinite;
+}
+
+.aqui-talk-bar-3 {
+  animation: aqui-talk-bar 0.48s ease-in-out 0.2s infinite;
+}
+
+.aqui-water-surface {
+  animation: aqui-water-surface 5.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aqua-float,
+  .animate-aqua-sway,
+  .animate-aqua-bubble,
+  .animate-aqua-swim-slow,
+  .animate-aqua-swim-left,
+  .animate-aqua-ray,
+  .animate-aqua-breathe,
+  .animate-mekong-sun,
+  .aqui-float-idle,
+  .aqui-float-slow,
+  .aqui-float-bounce,
+  .aqui-error-nudge,
+  .aqui-tail-idle,
+  .aqui-tail-slow,
+  .aqui-tail-joy,
+  .aqui-fin-left-idle,
+  .aqui-fin-right-idle,
+  .aqui-fin-wave,
+  .aqui-fin-speak-l,
+  .aqui-fin-speak-r,
+  .aqui-fin-celebrate-l,
+  .aqui-fin-celebrate-r,
+  .aqui-antenna-pulse,
+  .aqui-thought-1,
+  .aqui-thought-2,
+  .aqui-thought-3,
+  .aqui-talk-bar-1,
+  .aqui-talk-bar-2,
+  .aqui-talk-bar-3,
+  .aqui-water-surface {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

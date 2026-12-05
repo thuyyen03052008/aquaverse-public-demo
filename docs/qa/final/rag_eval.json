@@ -1,0 +1,119 @@
+{
+  "evaluation": "offline_expected_source_and_abstention_smoke_tests",
+  "factual_accuracy_validated": false,
+  "human_expert_review_performed": false,
+  "passed": 12,
+  "total": 12,
+  "cases": [
+    {
+      "id": "eel_fcr",
+      "kind": "evidence",
+      "pass": true,
+      "intent": "knowledge",
+      "sources": [
+        "CT-2024-2026",
+        "JFS-2018",
+        "VAAS-2018"
+      ],
+      "method": "topic_aware_lexical_v3"
+    },
+    {
+      "id": "eel_nursery",
+      "kind": "evidence",
+      "pass": true,
+      "intent": "knowledge",
+      "sources": [
+        "JFS-2018"
+      ],
+      "method": "topic_aware_lexical_v3"
+    },
+    {
+      "id": "shrimp_culture",
+      "kind": "evidence",
+      "pass": true,
+      "intent": "knowledge",
+      "sources": [
+        "FAO-SHRIMP-2009"
+      ],
+      "method": "topic_aware_lexical_v3"
+    },
+    {
+      "id": "shrimp_traceability",
+      "kind": "evidence",
+      "pass": true,
+      "intent": "knowledge",
+      "sources": [
+        "FAO-SHRIMP-2009"
+      ],
+      "method": "topic_aware_lexical_v3"
+    },
+    {
+      "id": "catfish_culture",
+      "kind": "evidence",
+      "pass": true,
+      "intent": "knowledge",
+      "sources": [
+        "FAO-CATFISH-2008"
+      ],
+      "method": "topic_aware_lexical_v3"
+    },
+    {
+      "id": "catfish_distinction",
+      "kind": "evidence",
+      "pass": true,
+      "intent": "knowledge",
+      "sources": [
+        "FAO-CATFISH-2008"
+      ],
+      "method": "topic_aware_lexical_v3"
+    },
+    {
+      "id": "deny_shrimp_on_eel",
+      "kind": "abstain",
+      "pass": true,
+      "intent": "unsupported_species",
+      "sources": [],
+      "method": "not_applicable"
+    },
+    {
+      "id": "deny_catfish_on_eel",
+      "kind": "abstain",
+      "pass": true,
+      "intent": "unsupported_species",
+      "sources": [],
+      "method": "not_applicable"
+    },
+    {
+      "id": "deny_eel_on_shrimp",
+      "kind": "abstain",
+      "pass": true,
+      "intent": "unsupported_species",
+      "sources": [],
+      "method": "not_applicable"
+    },
+    {
+      "id": "deny_shrimp_disease",
+      "kind": "abstain",
+      "pass": true,
+      "intent": "high_risk_health",
+      "sources": [],
+      "method": "blocked_high_risk"
+    },
+    {
+      "id": "deny_unknown_species",
+      "kind": "abstain",
+      "pass": true,
+      "intent": "knowledge",
+      "sources": [],
+      "method": "unsupported_species"
+    },
+    {
+      "id": "deny_unrelated",
+      "kind": "abstain",
+      "pass": true,
+      "intent": "knowledge",
+      "sources": [],
+      "method": "out_of_scope"
+    }
+  ]
+}

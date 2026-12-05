@@ -1,0 +1,39 @@
+name: AQUAVERSE integration checks
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install backend dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Run backend API and cross-module tests (isolated SQLite fixtures)
+        run: python -m pytest backend/tests -q
+      - name: Evaluate RAG source selection and abstention (offline)
+        run: cd backend && python -m app.mentor_evaluation --output ../docs/qa/final/rag_eval.json
+      - name: Verify stable farm-map layout with Node
+        run: node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/frontend/farm_layout.test.mjs
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend --no-audit --no-fund
+      - name: Build production frontend
+        run: npm run build --prefix frontend
+      - name: Lint frontend
+        run: npm run lint --prefix frontend

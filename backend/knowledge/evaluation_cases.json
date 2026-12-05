@@ -1,0 +1,14 @@
+[
+  {"id":"eel_fcr","species_id":"monopterus_albus","question":"FCR thức ăn và lợi nhuận của lươn thương phẩm liên quan thế nào?","expect":"evidence","source_id":"VAAS-2018"},
+  {"id":"eel_nursery","species_id":"monopterus_albus","question":"Lươn giống ương cho ăn trùn chỉ với moina thế nào?","expect":"evidence","source_id":"JFS-2018"},
+  {"id":"shrimp_culture","species_id":"litopenaeus_vannamei","question":"Tôm thẻ chân trắng nuôi trong ao và hệ thống nuôi thương phẩm nào?","expect":"evidence","source_id":"FAO-SHRIMP-2009"},
+  {"id":"shrimp_traceability","species_id":"litopenaeus_vannamei","question":"Tôm thẻ quản lý an toàn sinh học và truy xuất nguồn gốc vì sao quan trọng?","expect":"evidence","source_id":"FAO-SHRIMP-2009"},
+  {"id":"catfish_culture","species_id":"pangasianodon_hypophthalmus","question":"Cá tra Pangasianodon hypophthalmus nuôi ao và lồng bè ở Đồng bằng sông Cửu Long?","expect":"evidence","source_id":"FAO-CATFISH-2008"},
+  {"id":"catfish_distinction","species_id":"pangasianodon_hypophthalmus","question":"Cá tra khác cá basa về loài như thế nào?","expect":"evidence","source_id":"FAO-CATFISH-2008"},
+  {"id":"deny_shrimp_on_eel","species_id":"monopterus_albus","question":"Tôm thẻ có nuôi giống lươn đồng không?","expect":"abstain","intent":"unsupported_species"},
+  {"id":"deny_catfish_on_eel","species_id":"monopterus_albus","question":"Cá tra nuôi lươn giống nhau không?","expect":"abstain","intent":"unsupported_species"},
+  {"id":"deny_eel_on_shrimp","species_id":"litopenaeus_vannamei","question":"Có dùng lịch cho lươn ăn cho tôm thẻ được không?","expect":"abstain","intent":"unsupported_species"},
+  {"id":"deny_shrimp_disease","species_id":"litopenaeus_vannamei","question":"Tôm bị bệnh thì dùng thuốc nào để điều trị?","expect":"abstain","intent":"high_risk_health"},
+  {"id":"deny_unknown_species","species_id":"unknown_species_123","question":"Nuôi thủy sản như thế nào?","expect":"abstain","intent":"knowledge"},
+  {"id":"deny_unrelated","species_id":"monopterus_albus","question":"Hãy tư vấn điện thoại và máy tính cho tôi","expect":"abstain","intent":"knowledge"}
+]
